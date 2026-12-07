@@ -8,19 +8,18 @@
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/xlsx.full.min.js"></script>
   <style>
     :root {
-      --bg: #f3f4f6;
+      --bg: #eef2f6;
       --card: #ffffff;
       --text: #111827;
       --muted: #6b7280;
-      --border: #d1d5db;
+      --border: #cbd5e1;
       --primary: #2563eb;
       --danger: #dc2626;
-      --warning: #f59e0b;
       --orange-bg: #fb923c;
       --closed-bg: #111827;
       --closed-text: #f9fafb;
-      --inactive-bg: #e5e7eb;
-      --inactive-text: #9ca3af;
+      --inactive-bg: #e2e8f0;
+      --inactive-text: #94a3b8;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -67,13 +66,13 @@
       font-size: 12px;
       color: var(--primary);
       background: #eff6ff;
-      padding: 4px 8px;
+      padding: 5px 8px;
       border-radius: 999px;
       margin-bottom: 18px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
-    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #374151; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: #374151; }
     input[type="text"], input[type="password"], input[type="number"], input[type="date"], select {
       width: 100%;
       padding: 11px 12px;
@@ -93,12 +92,12 @@
       border-radius: 10px;
       padding: 11px 14px;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       min-height: 44px;
       transition: opacity 0.15s, transform 0.08s;
     }
-    .btn:active { transform: scale(0.98); }
+    .btn:active { transform: scale(0.97); }
     .btn:disabled { opacity: 0.38; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-dark { background: #1f2937; color: #fff; }
@@ -114,9 +113,9 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: #111827;
+      background: #0f172a;
       color: #fff;
-      padding: 10px 12px;
+      padding: 9px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -127,26 +126,26 @@
       flex-direction: column;
       gap: 2px;
     }
-    .topbar-title { font-size: 16px; font-weight: 800; }
-    .topbar-sub { font-size: 11px; color: #d1d5db; }
+    .topbar-title { font-size: 15px; font-weight: 800; }
+    .topbar-sub { font-size: 11px; color: #cbd5e1; }
 
     /* 탭 네비게이션 */
     .tabs {
       display: flex;
       gap: 6px;
-      padding: 10px 12px 0;
+      padding: 8px 10px 0;
       max-width: 1100px;
       margin: 0 auto;
     }
     .tab-btn {
       flex: 1;
-      min-height: 44px;
+      min-height: 42px;
       border: 1px solid var(--border);
       background: #fff;
       border-radius: 10px;
       font-size: 14px;
-      font-weight: 700;
-      color: #374151;
+      font-weight: 800;
+      color: #334155;
       cursor: pointer;
     }
     .tab-btn.active {
@@ -158,42 +157,119 @@
     .container {
       max-width: 1100px;
       margin: 0 auto;
-      padding: 10px 12px 36px;
+      padding: 8px 8px 92px;
     }
 
     /* 철수 알림 배너 */
     .withdraw-banner {
       background: #7c2d12;
       color: #fff;
-      padding: 12px 14px;
+      padding: 11px 13px;
       border-radius: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       font-weight: 800;
       font-size: 15px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
     }
 
-    /* 현황 상단 컨트롤 바 */
-    .status-toolbar {
-      background: rgba(255,255,255,0.94);
+    /* 미완료 병동 대시보드 */
+    .dashboard-box {
+      background: #ffffff;
+      border: 2px solid #2563eb;
       border-radius: 12px;
-      padding: 9px 12px;
-      margin-bottom: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.1);
+    }
+    .dashboard-box.all-done {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .dashboard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .dashboard-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dashboard-box.all-done .dashboard-title {
+      color: #15803d;
+    }
+    .dashboard-count-pill {
+      background: #dc2626;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .dashboard-box.all-done .dashboard-count-pill {
+      background: #16a34a;
+    }
+    .dashboard-summary {
+      font-size: 11px;
+      font-weight: 800;
+      color: #475569;
+    }
+    .dashboard-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .dash-chip {
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1e40af;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .dash-chip:active { transform: scale(0.95); }
+    .dash-chip-num {
+      font-size: 11px;
+      color: #2563eb;
+      font-weight: 900;
+    }
+    .dash-empty-text {
+      font-size: 13px;
+      font-weight: 800;
+      color: #15803d;
+    }
+
+    /* 범례 바 */
+    .status-toolbar {
+      background: rgba(255,255,255,0.92);
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-bottom: 8px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 6px 10px;
+      gap: 6px;
       border: 1px solid rgba(0,0,0,0.08);
     }
     .legend {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       font-size: 11px;
       font-weight: 700;
       flex-wrap: wrap;
@@ -208,103 +284,36 @@
     .dot-yellow { background: #eab308; border: 1px solid #a16207; }
     .dot-blue { background: #2563eb; border: 1px solid #1d4ed8; }
     .dot-black { background: #111827; }
-    .dot-gray { background: #9ca3af; }
+    .dot-gray { background: #94a3b8; }
 
-    /* 병동 리스트 + 우측 엄지영역 컨트롤(새로고침 + 철수) */
-    .board-layout {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-    }
+    /* 병동 3열 격자 (모바일 3열, 태블릿 4열, PC 5열) */
     .ward-grid {
-      flex: 1;
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
     }
-    @media (min-width: 700px) {
-      .ward-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (min-width: 720px) {
+      .ward-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
     }
-    @media (min-width: 1000px) {
-      .ward-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    }
-
-    /* 우측 세로 컨트롤 바 (엄지 도달 영역) */
-    .side-controls {
-      width: 66px;
-      flex-shrink: 0;
-      position: sticky;
-      top: 68px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .refresh-btn-side {
-      width: 100%;
-      min-height: 76px;
-      border: none;
-      border-radius: 14px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      padding: 8px 4px;
-      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.32);
-      transition: transform 0.08s;
-    }
-    .refresh-btn-side:active { transform: scale(0.96); }
-    .refresh-icon {
-      font-size: 22px;
-      line-height: 1;
+    @media (min-width: 1020px) {
+      .ward-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
     }
 
-    .withdraw-btn-vertical {
-      width: 100%;
-      min-height: 112px;
-      border: none;
-      border-radius: 14px;
-      background: #ea580c;
-      color: #fff;
-      font-size: 16px;
-      font-weight: 900;
-      cursor: pointer;
-      writing-mode: vertical-rl;
-      letter-spacing: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 10px rgba(234, 88, 12, 0.35);
-      transition: transform 0.08s;
-    }
-    .withdraw-btn-vertical:active:not(:disabled) { transform: scale(0.96); }
-    .withdraw-btn-vertical:disabled {
-      background: #9ca3af;
-      box-shadow: none;
-      cursor: not-allowed;
-      opacity: 0.65;
-    }
-
-    /* 병동 카드 */
+    /* 병동 카드 (3열 시인성 최적화) */
     .ward-card {
       background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 9px;
+      border: 1.5px solid #94a3b8;
+      border-radius: 11px;
+      padding: 7px 6px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      min-height: 106px;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+      gap: 5px;
+      min-height: 104px;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.06);
       transition: transform 0.08s, background-color 0.2s;
     }
-    .ward-card:active { transform: scale(0.98); }
+    .ward-card:active { transform: scale(0.97); }
 
     /* 마감된 병동 (검은색) */
     .ward-card.closed {
@@ -317,7 +326,7 @@
     .ward-card.inactive {
       background: var(--inactive-bg);
       color: var(--inactive-text);
-      border-color: #d1d5db;
+      border-color: #cbd5e1;
       box-shadow: none;
       cursor: default;
       pointer-events: none;
@@ -328,113 +337,170 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
+      gap: 3px;
     }
     .ward-name {
-      font-size: 16px;
-      font-weight: 800;
-      line-height: 1.2;
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.3px;
+      word-break: keep-all;
     }
     .ward-closed-tag {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 6px;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 5px;
       border-radius: 999px;
       background: #374151;
-      color: #fff;
+      color: #fde047;
+      flex-shrink: 0;
     }
 
-    /* 정규 / 추가 / 총원 인덱스 강조 박스 */
-    .count-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 4px;
-    }
-    .count-cell {
-      background: #f3f4f6;
+    /* 3열 전용 2단 숫자 강조 박스 (총원 강조 + 정/추 분리) */
+    .count-box {
       border-radius: 7px;
-      padding: 4px 2px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
     }
-    .count-cell.extra-highlight {
-      background: #fef3c7;
-    }
-    .count-cell.total-highlight {
+    .count-total-row {
       background: #dbeafe;
+      color: #1e3a8a;
+      padding: 3px 4px;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 3px;
     }
-    .count-lbl {
+    .count-total-lbl {
       font-size: 10px;
-      font-weight: 700;
-      color: #6b7280;
-      line-height: 1.1;
-      margin-bottom: 2px;
+      font-weight: 800;
     }
-    .count-cell.extra-highlight .count-lbl { color: #b45309; }
-    .count-cell.total-highlight .count-lbl { color: #1d4ed8; }
-
-    .count-val {
-      font-size: 15px;
+    .count-total-num {
+      font-size: 16px;
       font-weight: 900;
-      color: #111827;
       line-height: 1.1;
     }
-    .count-cell.extra-highlight .count-val { color: #b45309; }
-    .count-cell.total-highlight .count-val { color: #1d4ed8; font-size: 16px; }
+    .count-sub-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+    }
+    .count-sub-cell {
+      padding: 3px 2px;
+      color: #334155;
+    }
+    .count-sub-cell + .count-sub-cell {
+      border-left: 1px solid #e2e8f0;
+    }
+    .count-sub-cell.extra-on {
+      background: #fef3c7;
+      color: #b45309;
+    }
 
     /* 마감 카드 내부 숫자 스타일 */
-    .ward-card.closed .count-cell {
+    .ward-card.closed .count-box {
+      border-color: #374151;
+    }
+    .ward-card.closed .count-total-row {
       background: #1f2937;
-    }
-    .ward-card.closed .count-lbl {
-      color: #9ca3af;
-    }
-    .ward-card.closed .count-val {
-      color: #f9fafb;
-    }
-    .ward-card.closed .count-cell.total-highlight {
-      background: #374151;
-    }
-    .ward-card.closed .count-cell.total-highlight .count-lbl,
-    .ward-card.closed .count-cell.total-highlight .count-val {
       color: #fde047;
+    }
+    .ward-card.closed .count-sub-row {
+      background: #111827;
+      border-top-color: #374151;
+    }
+    .ward-card.closed .count-sub-cell {
+      color: #e5e7eb;
+    }
+    .ward-card.closed .count-sub-cell + .count-sub-cell {
+      border-left-color: #374151;
     }
 
     .inactive-label {
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 11px;
+      font-weight: 800;
       text-align: center;
-      padding: 8px 4px;
+      padding: 9px 4px;
       border-radius: 7px;
-      background: #d1d5db;
-      color: #6b7280;
-      margin-top: auto;
-      margin-bottom: auto;
+      background: #cbd5e1;
+      color: #64748b;
+      margin: auto 0;
     }
 
     .staff-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px 8px;
+      gap: 3px 6px;
       margin-top: auto;
       padding-top: 2px;
     }
     .staff-chip {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       line-height: 1.2;
+      color: #0f172a;
     }
     .closed-by-text {
       font-size: 11px;
       color: #fde68a;
-      font-weight: 700;
+      font-weight: 800;
       margin-top: auto;
+      line-height: 1.2;
+    }
+
+    /* 하단 고정 컨트롤 바 (모바일 엄지 영역 최적화) */
+    .bottom-action-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(6px);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+      box-shadow: 0 -4px 14px rgba(0,0,0,0.18);
+    }
+    .bottom-action-inner {
+      width: 100%;
+      max-width: 1100px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 10px;
+    }
+    .bottom-btn {
+      min-height: 48px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s, opacity 0.15s;
+    }
+    .bottom-btn:active:not(:disabled) { transform: scale(0.97); }
+    .bottom-btn-refresh {
+      background: var(--primary);
+    }
+    .bottom-btn-withdraw {
+      background: #ea580c;
+    }
+    .bottom-btn-withdraw:disabled {
+      background: #64748b;
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     /* 패널 (환자수 입력 / 관리자) */
@@ -466,13 +532,13 @@
       padding: 8px 6px;
       text-align: center;
     }
-    th { background: #f9fafb; font-weight: 700; white-space: nowrap; }
+    th { background: #f8fafc; font-weight: 800; white-space: nowrap; }
     td input[type="number"] {
       width: 72px;
       padding: 8px 6px;
       text-align: center;
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     .row-flex {
@@ -522,7 +588,7 @@
     }
     .modal-title {
       font-size: 18px;
-      font-weight: 800;
+      font-weight: 900;
       margin: 0 0 4px;
     }
     .modal-sub {
@@ -539,8 +605,8 @@
     .hint-box {
       font-size: 12px;
       color: #4b5563;
-      background: #f9fafb;
-      border: 1px dashed #d1d5db;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
       border-radius: 10px;
       padding: 10px;
       margin-top: 12px;
@@ -577,12 +643,12 @@
   <div id="appView" class="hidden">
     <header class="topbar">
       <div class="topbar-left">
-        <div class="topbar-title">채혈팀 실시간 현황 <span id="topDateLabel" style="font-weight:500;font-size:13px;color:#93c5fd;"></span></div>
+        <div class="topbar-title">채혈팀 실시간 현황 <span id="topDateLabel" style="font-weight:600;font-size:12px;color:#93c5fd;"></span></div>
         <div class="topbar-sub">
           <span id="currentUserLabel"></span> · 갱신: <span id="lastSyncLabel">-</span>
         </div>
       </div>
-      <button class="btn btn-outline btn-sm" style="color:#fff;background:#374151;border-color:#4b5563;" onclick="handleLogout()">로그아웃</button>
+      <button class="btn btn-outline btn-sm" style="color:#fff;background:#334155;border-color:#475569;" onclick="handleLogout()">로그아웃</button>
     </header>
 
     <nav class="tabs">
@@ -599,6 +665,20 @@
           <button id="releaseWithdrawBtn" class="btn btn-sm btn-outline hidden" onclick="handleReleaseWithdraw()">철수 해제</button>
         </div>
 
+        <!-- 미완료 병동 대시보드 -->
+        <div id="dashboardBox" class="dashboard-box">
+          <div class="dashboard-header">
+            <div class="dashboard-title">
+              <span>미완료 병동 대시보드</span>
+              <span id="dashboardRemainingPill" class="dashboard-count-pill">0</span>
+            </div>
+            <div class="dashboard-summary">
+              완료 <span id="closedSummary">0 / 0</span> · 30초 갱신
+            </div>
+          </div>
+          <div id="dashboardChips" class="dashboard-chips"></div>
+        </div>
+
         <div class="status-toolbar">
           <div class="legend">
             <span><i class="dot dot-yellow"></i> 이동중(3분→진행)</span>
@@ -606,21 +686,9 @@
             <span><i class="dot dot-black"></i> 마감</span>
             <span><i class="dot dot-gray"></i> 채혈없음</span>
           </div>
-          <div style="font-size:12px;color:#374151;font-weight:800;">
-            완료: <span id="closedSummary">0 / 0</span> · 30초 자동갱신
-          </div>
         </div>
 
-        <div class="board-layout">
-          <div id="wardGrid" class="ward-grid"></div>
-          <div class="side-controls">
-            <button class="refresh-btn-side" onclick="manualRefresh()" title="최신 현황 불러오기">
-              <span class="refresh-icon">↻</span>
-              <span>새로고침</span>
-            </button>
-            <button id="withdrawBtn" class="withdraw-btn-vertical" onclick="handleWithdrawClick()">철수</button>
-          </div>
-        </div>
+        <div id="wardGrid" class="ward-grid"></div>
       </section>
 
       <!-- [탭 2] 환자수 입력(전체 허용) 및 2년치 기간별 엑셀 출력 -->
@@ -630,8 +698,9 @@
             <span>병동별 채혈 환자수 입력</span>
             <button class="btn btn-outline btn-xs" onclick="clearAllInputsBlank()">전체 공란 비우기</button>
           </h2>
-          <p style="margin:0 0 10px;font-size:12px;color:#4b5563;">
-            * 정규·추가 모두 <b>공란</b>으로 저장하면 해당 병동은 당일 <b>채혈 없음(회색·클릭 불가)</b>으로 표시됩니다.
+          <p style="margin:0 0 10px;font-size:12px;color:#475569;">
+            * 정규·추가 모두 <b>공란</b>이면 당일 <b>채혈 없음(회색·클릭 불가)</b>으로 표시됩니다.<br/>
+            * 저장 시 <b>총원 0 또는 공란</b> 병동이 있으면 팝업으로 안내합니다.
           </p>
           <div class="row-flex" style="margin-bottom:12px;">
             <div>
@@ -744,6 +813,18 @@
         </div>
       </section>
     </main>
+
+    <!-- 하단 고정 컨트롤 바 (병동 현황 탭에서만 표시) -->
+    <div id="bottomActionBar" class="bottom-action-bar">
+      <div class="bottom-action-inner">
+        <button id="refreshBtnBottom" class="bottom-btn bottom-btn-refresh" onclick="manualRefresh()">
+          ↻ 새로고침
+        </button>
+        <button id="withdrawBtn" class="bottom-btn bottom-btn-withdraw" onclick="handleWithdrawClick()">
+          철수
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- 병동 선택 액션 모달 -->
@@ -781,7 +862,7 @@
     const AUTO_REFRESH_MS = 30 * 1000;  // 30초 자동 리프레시
     const RETENTION_DAYS = 730;         // 최대 2년 보관
 
-    const LOCAL_DB_KEY = "phlebotomy_realtime_db_v2";
+    const LOCAL_DB_KEY = "phlebotomy_realtime_db_v3";
     const SESSION_USER_KEY = "phlebotomy_session_user_id";
 
     // 전역 상태
@@ -992,7 +1073,7 @@
       document.getElementById("exportEnd").value = today;
 
       applyPermissionsUI();
-      await refreshData();
+      switchTab("status");
 
       if (refreshTimer) clearInterval(refreshTimer);
       refreshTimer = setInterval(() => {
@@ -1010,7 +1091,6 @@
       document.getElementById("currentUserLabel").textContent =
         `${currentUser.name}${roles.length ? " (" + roles.join("/") + ")" : ""}`;
 
-      // 환자수·엑셀 탭은 모든 사용자에게 노출
       document.getElementById("tabBtnInput").classList.remove("hidden");
       document.getElementById("tabBtnAdmin").classList.toggle("hidden", !currentUser.isAdmin);
 
@@ -1024,13 +1104,18 @@
         document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab);
         document.getElementById("tabBtn" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
       });
+      document.getElementById("bottomActionBar").classList.toggle("hidden", tab !== "status");
+
       if (tab === "status") refreshData();
       if (tab === "input") loadInputDateRecord();
       if (tab === "admin") renderAdminTables();
     }
 
     async function manualRefresh() {
+      const btn = document.getElementById("refreshBtnBottom");
+      if (btn) btn.textContent = "갱신 중...";
       await refreshData();
+      if (btn) btn.textContent = "↻ 새로고침";
     }
 
     async function refreshData() {
@@ -1046,7 +1131,7 @@
     }
 
     /********************************************************************
-     * [탭 1] 병동 현황 렌더링 (비활성 회색 처리 / 인덱스 숫자 강조)
+     * [탭 1] 미완료 대시보드 + 3열 병동 현황 렌더링
      ********************************************************************/
     function getEffectiveStatus(staffEntry) {
       if (!staffEntry) return null;
@@ -1060,7 +1145,12 @@
 
     function renderStatusBoard() {
       const grid = document.getElementById("wardGrid");
+      const dashBox = document.getElementById("dashboardBox");
+      const dashChips = document.getElementById("dashboardChips");
+      const dashPill = document.getElementById("dashboardRemainingPill");
+
       grid.innerHTML = "";
+      dashChips.innerHTML = "";
 
       const wd = todayRecord.withdrawal || { active: false };
       const isWithdraw = Boolean(wd.active);
@@ -1079,14 +1169,14 @@
 
       let activeWardTotal = 0;
       let closedCount = 0;
+      const unclosedWards = [];
 
       configData.wards.forEach(ward => {
         const cnt = countsObj[ward.id];
         const inactive = isWardBlank(cnt);
-
         const card = document.createElement("div");
 
-        // 1) 채혈 없음(공란)인 경우: 회색 표시 + 클릭 및 모든 반응 차단
+        // 1) 채혈 없음(공란): 회색 + 클릭/반응 차단
         if (inactive) {
           card.className = "ward-card inactive";
           card.innerHTML = `
@@ -1103,11 +1193,16 @@
         activeWardTotal++;
         const cInfo = closedObj[ward.id];
         const isClosed = Boolean(cInfo && cInfo.isClosed);
-        if (isClosed) closedCount++;
 
         const reg = Number(cnt.regular) || 0;
         const ext = Number(cnt.extra) || 0;
         const total = reg + ext;
+
+        if (isClosed) {
+          closedCount++;
+        } else {
+          unclosedWards.push({ id: ward.id, name: ward.name, total });
+        }
 
         const members = Object.values(staffObj).filter(s => s && s.wardId === ward.id);
 
@@ -1116,7 +1211,7 @@
 
         let membersHtml = "";
         if (isClosed) {
-          membersHtml = `<div class="closed-by-text">마감자 : ${escapeHtml(cInfo.by || "-")}</div>`;
+          membersHtml = `<div class="closed-by-text">마감: ${escapeHtml(cInfo.by || "-")}</div>`;
         } else {
           membersHtml = `<div class="staff-list">` +
             members.map(m => {
@@ -1127,25 +1222,21 @@
             `</div>`;
         }
 
-        const extraClass = (!isClosed && ext > 0) ? " extra-highlight" : "";
+        const extraClass = (!isClosed && ext > 0) ? " extra-on" : "";
 
         card.innerHTML = `
           <div class="ward-header">
             <span class="ward-name">${escapeHtml(ward.name)}</span>
             ${isClosed ? `<span class="ward-closed-tag">마감</span>` : ""}
           </div>
-          <div class="count-grid">
-            <div class="count-cell">
-              <span class="count-lbl">정규</span>
-              <span class="count-val">${reg}</span>
+          <div class="count-box">
+            <div class="count-total-row">
+              <span class="count-total-lbl">총</span>
+              <span class="count-total-num">${total}</span>
             </div>
-            <div class="count-cell${extraClass}">
-              <span class="count-lbl">추가</span>
-              <span class="count-val">${ext}</span>
-            </div>
-            <div class="count-cell total-highlight">
-              <span class="count-lbl">총원</span>
-              <span class="count-val">${total}</span>
+            <div class="count-sub-row">
+              <div class="count-sub-cell">정 ${reg}</div>
+              <div class="count-sub-cell${extraClass}">추 ${ext}</div>
             </div>
           </div>
           ${membersHtml}
@@ -1153,14 +1244,32 @@
         grid.appendChild(card);
       });
 
+      // 미완료 대시보드 갱신
       document.getElementById("closedSummary").textContent = `${closedCount} / ${activeWardTotal}`;
+      dashPill.textContent = `${unclosedWards.length}곳`;
+
+      if (activeWardTotal === 0) {
+        dashBox.classList.remove("all-done");
+        dashChips.innerHTML = `<span style="font-size:12px;color:#64748b;font-weight:700;">오늘 입력된 채혈 병동이 없습니다. (환자수·엑셀 탭에서 입력해 주세요)</span>`;
+      } else if (unclosedWards.length === 0) {
+        dashBox.classList.add("all-done");
+        dashChips.innerHTML = `<span class="dash-empty-text">✓ 전체 병동 채혈 완료</span>`;
+      } else {
+        dashBox.classList.remove("all-done");
+        unclosedWards.forEach(w => {
+          const btn = document.createElement("button");
+          btn.className = "dash-chip";
+          btn.onclick = () => openWardModal(w.id);
+          btn.innerHTML = `${escapeHtml(w.name)} <span class="dash-chip-num">(${w.total})</span>`;
+          dashChips.appendChild(btn);
+        });
+      }
     }
 
     /********************************************************************
      * 병동 클릭 모달 (이동중 / 진행중 / 병동마감 / 마감취소)
      ********************************************************************/
     function openWardModal(wardId) {
-      // 비활성(공란) 병동 방어 체크
       if (isWardBlank((todayRecord.counts || {})[wardId])) return;
 
       selectedWardId = wardId;
@@ -1263,7 +1372,7 @@
     }
 
     /********************************************************************
-     * [탭 2] 일일 환자수 입력/수정(공란 지원) & 기간별 엑셀 출력
+     * [탭 2] 일일 환자수 입력/수정(공란·총원0 팝업) & 기간별 엑셀 출력
      ********************************************************************/
     async function loadInputDateRecord() {
       const dateStr = document.getElementById("inputDate").value || getTodayStr();
@@ -1285,11 +1394,11 @@
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td style="font-weight:700;">${escapeHtml(ward.name)}</td>
+          <td style="font-weight:800;">${escapeHtml(ward.name)}</td>
           <td><input type="number" min="0" id="reg_${ward.id}" value="${regVal}" placeholder="공란" oninput="updateRowTotal('${ward.id}')" /></td>
           <td><input type="number" min="0" id="ext_${ward.id}" value="${extVal}" placeholder="공란" oninput="updateRowTotal('${ward.id}')" /></td>
-          <td id="tot_${ward.id}" style="font-weight:900;color:${blank ? "#9ca3af" : "#2563eb"};">${totalText}</td>
-          <td id="st_${ward.id}" style="font-size:12px;color:${blank ? "#9ca3af" : "#374151"};">${statusText}</td>
+          <td id="tot_${ward.id}" style="font-weight:900;color:${blank ? "#94a3b8" : "#2563eb"};">${totalText}</td>
+          <td id="st_${ward.id}" style="font-size:12px;color:${blank ? "#94a3b8" : "#334155"};">${statusText}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -1303,15 +1412,15 @@
 
       if (rRaw === "" && eRaw === "") {
         totEl.textContent = "-";
-        totEl.style.color = "#9ca3af";
+        totEl.style.color = "#94a3b8";
         stEl.textContent = "채혈없음";
-        stEl.style.color = "#9ca3af";
+        stEl.style.color = "#94a3b8";
       } else {
         const sum = (Number(rRaw) || 0) + (Number(eRaw) || 0);
         totEl.textContent = sum;
-        totEl.style.color = "#2563eb";
+        totEl.style.color = sum === 0 ? "#dc2626" : "#2563eb";
         stEl.textContent = "활성";
-        stEl.style.color = "#374151";
+        stEl.style.color = "#334155";
       }
     }
 
@@ -1329,19 +1438,32 @@
     async function savePatientCounts() {
       const dateStr = document.getElementById("inputDate").value || getTodayStr();
       const newCounts = {};
+      const zeroOrBlankList = [];
 
       configData.wards.forEach(ward => {
         const rRaw = document.getElementById("reg_" + ward.id)?.value.trim() ?? "";
         const eRaw = document.getElementById("ext_" + ward.id)?.value.trim() ?? "";
         if (rRaw === "" && eRaw === "") {
           newCounts[ward.id] = { regular: "", extra: "" };
+          zeroOrBlankList.push(`${ward.name}(공란)`);
         } else {
-          newCounts[ward.id] = {
-            regular: rRaw === "" ? 0 : Math.max(0, Number(rRaw) || 0),
-            extra: eRaw === "" ? 0 : Math.max(0, Number(eRaw) || 0)
-          };
+          const rNum = rRaw === "" ? 0 : Math.max(0, Number(rRaw) || 0);
+          const eNum = eRaw === "" ? 0 : Math.max(0, Number(eRaw) || 0);
+          newCounts[ward.id] = { regular: rNum, extra: eNum };
+          if (rNum + eNum === 0) {
+            zeroOrBlankList.push(`${ward.name}(0명)`);
+          }
         }
       });
+
+      // 총원 0 또는 공란 병동이 1곳 이상 있으면 팝업으로 확인
+      if (zeroOrBlankList.length > 0) {
+        const msg =
+          `[확인] 총원이 0명이거나 공란인 병동이 ${zeroOrBlankList.length}곳 있습니다.\n\n` +
+          zeroOrBlankList.join(", ") +
+          `\n\n이대로 저장하시겠습니까?`;
+        if (!confirm(msg)) return;
+      }
 
       await dbPatchDailyPath(dateStr, "counts", newCounts);
       alert(`${dateStr} 병동별 채혈 환자수가 저장되었습니다.`);
