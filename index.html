@@ -78,7 +78,7 @@
     label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: #374151; }
     input[type="text"], input[type="password"], input[type="number"], input[type="date"], select {
       width: 100%;
-      padding: 11px 12px;
+      padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 10px;
       font-size: 15px;
@@ -90,14 +90,14 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       border: none;
       border-radius: 10px;
-      padding: 11px 14px;
+      padding: 10px 14px;
       font-size: 14px;
       font-weight: 800;
       cursor: pointer;
-      min-height: 44px;
+      min-height: 42px;
       transition: opacity 0.15s, transform 0.08s;
     }
     .btn:active { transform: scale(0.97); }
@@ -108,7 +108,7 @@
     .btn-warning { background: #ea580c; color: #fff; }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
     .btn-sm { min-height: 36px; padding: 6px 10px; font-size: 13px; }
-    .btn-xs { min-height: 32px; padding: 4px 8px; font-size: 12px; }
+    .btn-xs { min-height: 30px; padding: 4px 8px; font-size: 12px; }
     .btn-block { width: 100%; }
 
     /* 상단 헤더 */
@@ -132,22 +132,25 @@
     .topbar-title { font-size: 15px; font-weight: 800; }
     .topbar-sub { font-size: 11px; color: #cbd5e1; }
 
-    /* 탭 네비게이션 */
+    /* 탭 네비게이션 (4개 탭 모바일 최적화) */
     .tabs {
       display: flex;
-      gap: 6px;
-      padding: 8px 10px 0;
+      gap: 5px;
+      padding: 8px 8px 0;
       max-width: 1100px;
       margin: 0 auto;
     }
     .tab-btn {
       flex: 1;
-      min-height: 42px;
+      min-height: 40px;
+      padding: 0 4px;
       border: 1px solid var(--border);
       background: #fff;
       border-radius: 10px;
-      font-size: 14px;
+      font-size: 12.5px;
       font-weight: 800;
+      letter-spacing: -0.4px;
+      white-space: nowrap;
       color: #334155;
       cursor: pointer;
     }
@@ -207,9 +210,7 @@
       align-items: center;
       gap: 6px;
     }
-    .dashboard-box.all-done .dashboard-title {
-      color: #15803d;
-    }
+    .dashboard-box.all-done .dashboard-title { color: #15803d; }
     .dashboard-count-pill {
       background: #dc2626;
       color: #fff;
@@ -218,19 +219,9 @@
       padding: 2px 7px;
       border-radius: 999px;
     }
-    .dashboard-box.all-done .dashboard-count-pill {
-      background: #16a34a;
-    }
-    .dashboard-summary {
-      font-size: 11px;
-      font-weight: 800;
-      color: #475569;
-    }
-    .dashboard-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
+    .dashboard-box.all-done .dashboard-count-pill { background: #16a34a; }
+    .dashboard-summary { font-size: 11px; font-weight: 800; color: #475569; }
+    .dashboard-chips { display: flex; flex-wrap: wrap; gap: 5px; }
     .dash-chip {
       border: 1px solid #bfdbfe;
       background: #eff6ff;
@@ -245,24 +236,14 @@
       gap: 4px;
     }
     .dash-chip:active { transform: scale(0.95); }
-    .dash-chip-num {
-      font-size: 11px;
-      color: #2563eb;
-      font-weight: 900;
-    }
+    .dash-chip-num { font-size: 11px; color: #2563eb; font-weight: 900; }
     .dash-chip.dash-stopped {
       background: #dc2626;
       border-color: #991b1b;
       color: #ffffff;
     }
-    .dash-chip.dash-stopped .dash-chip-num {
-      color: #fde047;
-    }
-    .dash-empty-text {
-      font-size: 13px;
-      font-weight: 800;
-      color: #15803d;
-    }
+    .dash-chip.dash-stopped .dash-chip-num { color: #fde047; }
+    .dash-empty-text { font-size: 13px; font-weight: 800; color: #15803d; }
 
     /* 범례 바 */
     .status-toolbar {
@@ -518,6 +499,85 @@
       gap: 8px;
     }
 
+    /* [신규] 병동지정 카드 리스트 */
+    .assign-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .assign-row {
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 10px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .assign-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .assign-user-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 15px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .d-badge {
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .assign-row-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .assign-wards-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      min-height: 28px;
+    }
+    .assign-ward-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #dcfce7;
+      border: 1px solid #22c55e;
+      color: #14532d;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .assign-ward-chip button {
+      border: none;
+      background: transparent;
+      color: #15803d;
+      font-weight: 900;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+    .assign-empty-hint {
+      font-size: 12px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    /* 표 */
     .table-wrap { overflow-x: auto; }
     table {
       width: 100%;
@@ -602,15 +662,125 @@
     }
     .modal-box {
       width: 100%;
-      max-width: 380px;
+      max-width: 420px;
+      max-height: 86vh;
+      overflow-y: auto;
       background: #fff;
       border-radius: 16px;
       padding: 18px;
       box-shadow: 0 15px 35px rgba(0,0,0,0.25);
     }
-    .modal-title { font-size: 18px; font-weight: 900; margin: 0 0 4px; }
-    .modal-sub { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+    .modal-title { font-size: 17px; font-weight: 900; margin: 0 0 4px; }
+    .modal-sub { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; line-height: 1.4; }
     .modal-actions { display: flex; flex-direction: column; gap: 9px; }
+    .modal-footer-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* 병동선택 모달 그리드 */
+    .select-ward-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .select-ward-item {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 4px;
+      background: #f8fafc;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #1e293b;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .select-ward-item.selected {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+    .select-ward-cnt {
+      font-size: 11px;
+      font-weight: 700;
+      color: #2563eb;
+    }
+    .select-ward-item.selected .select-ward-cnt { color: #15803d; }
+
+    /* 통화자 입력 팝업 행 */
+    .caller-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 48vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .caller-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .caller-ward-label {
+      min-width: 86px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+    .caller-ward-sub {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #dc2626;
+    }
+    .caller-input-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .caller-input-wrap span {
+      font-size: 12px;
+      font-weight: 800;
+      color: #475569;
+      white-space: nowrap;
+    }
+    .caller-input-wrap input {
+      padding: 7px 9px;
+      font-size: 13.5px;
+      border-radius: 8px;
+    }
+
+    /* 인원 추가 모달 리스트 */
+    .member-pick-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .member-pick-btn {
+      border: 1.5px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1e40af;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 9px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .member-pick-btn:active { transform: scale(0.96); }
 
     .hint-box {
       font-size: 12px;
@@ -663,8 +833,9 @@
 
     <nav class="tabs">
       <button id="tabBtnStatus" class="tab-btn active" onclick="switchTab('status')">병동 현황</button>
+      <button id="tabBtnAssign" class="tab-btn" onclick="switchTab('assign')">병동지정</button>
       <button id="tabBtnInput" class="tab-btn" onclick="switchTab('input')">병동/건수</button>
-      <button id="tabBtnAdmin" class="tab-btn hidden" onclick="switchTab('admin')">관리자 설정</button>
+      <button id="tabBtnAdmin" class="tab-btn hidden" onclick="switchTab('admin')">관리자</button>
     </nav>
 
     <main class="container">
@@ -702,7 +873,25 @@
         <div id="wardGrid" class="ward-grid"></div>
       </section>
 
-      <!-- [탭 2] 병동/건수 -->
+      <!-- [탭 2 - 신규] 병동지정 (전체 이용 가능) -->
+      <section id="tabAssign" class="hidden">
+        <div class="panel">
+          <h2>
+            <span>당일 채혈자 병동지정</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-primary btn-xs" onclick="openAddMemberModal()">+ 인원추가</button>
+              <button class="btn btn-outline btn-xs" onclick="refreshData(true)">↻ 갱신</button>
+            </div>
+          </h2>
+          <p style="margin:0 0 10px;font-size:12px;color:#475569;line-height:1.45;">
+            * 관리자 설정에서 <b>D</b>에 체크된 인원이 매일 기본 출력됩니다. (다음 날 자동 초기화)<br/>
+            * <b>병동선택</b>에는 당일 <b>총원 1명 이상</b>이면서 다른 사람에게 미배정된 병동만 표시됩니다.
+          </p>
+          <div id="assignList" class="assign-list"></div>
+        </div>
+      </section>
+
+      <!-- [탭 3] 병동/건수 -->
       <section id="tabInput" class="hidden">
         <div class="panel">
           <h2>
@@ -710,8 +899,8 @@
             <button class="btn btn-outline btn-xs" onclick="clearAllInputsBlank()">전체 공란 비우기</button>
           </h2>
           <p style="margin:0 0 10px;font-size:12px;color:#475569;line-height:1.45;">
-            * <b>시작병동</b> 체크 시 병동현황에 <b>연두색</b>, 미체크(건수 있음)는 <b>흰색</b>, 공란은 <b>회색(클릭 불가)</b>으로 표시됩니다.<br/>
-            * 저장 시 <b>총원 0 또는 공란</b> 병동이 있으면 팝업으로 안내합니다.
+            * <b>시작병동</b> 체크 시 <b>연두색</b>, 미체크(1명 이상)는 <b>흰색</b>, 공란 또는 <b>총원 0</b>은 <b>회색(클릭 불가)</b>으로 표시됩니다.<br/>
+            * 저장 시 <b>총원 0 또는 공란</b> 병동이 있으면 <b>통화자 이름 입력 팝업</b>이 열립니다.
           </p>
           <div class="row-flex" style="margin-bottom:10px;">
             <div>
@@ -756,7 +945,7 @@
         </div>
       </section>
 
-      <!-- [탭 3] 관리자 설정 -->
+      <!-- [탭 4] 관리자 설정 -->
       <section id="tabAdmin" class="hidden">
         <div class="panel">
           <h2>병동 관리 및 표시 순서 변경</h2>
@@ -803,6 +992,7 @@
           <div class="checkbox-group" style="margin-bottom:10px;">
             <label><input type="checkbox" id="newPermAdmin" /> 관리자 권한</label>
             <label><input type="checkbox" id="newPermWithdraw" /> 철수 버튼 권한</label>
+            <label><input type="checkbox" id="newPermD" /> D (병동지정 기본출력)</label>
           </div>
           <button class="btn btn-primary btn-sm" onclick="addUser()">근무자 추가</button>
 
@@ -815,6 +1005,7 @@
                   <th>PW</th>
                   <th>관리자</th>
                   <th>철수</th>
+                  <th>D</th>
                   <th>저장/삭제</th>
                 </tr>
               </thead>
@@ -825,7 +1016,7 @@
       </section>
     </main>
 
-    <!-- 하단 고정 컨트롤 바 -->
+    <!-- 하단 고정 컨트롤 바 (병동 현황 탭 전용) -->
     <div id="bottomActionBar" class="bottom-action-bar">
       <div class="bottom-action-inner">
         <button id="refreshBtnBottom" class="bottom-btn bottom-btn-refresh" onclick="manualRefresh()">
@@ -838,8 +1029,8 @@
     </div>
   </div>
 
-  <!-- 병동 선택 액션 모달 -->
-  <div id="wardModal" class="modal-backdrop hidden" onclick="closeWardModal(event)">
+  <!-- [모달 1] 병동 상태 선택 -->
+  <div id="wardModal" class="modal-backdrop hidden" onclick="closeBackdrop(event, 'wardModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
       <h3 id="modalWardTitle" class="modal-title">병동 선택</h3>
       <p id="modalWardSub" class="modal-sub">원하는 작업을 선택하세요.</p>
@@ -867,11 +1058,46 @@
     </div>
   </div>
 
+  <!-- [모달 2] 병동지정 - 인원 추가 -->
+  <div id="addMemberModal" class="modal-backdrop hidden" onclick="closeBackdrop(event, 'addMemberModal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 class="modal-title">당일 병동지정 인원 추가</h3>
+      <p class="modal-sub">추가할 근무자를 선택하세요. (당일 명단에만 반영됩니다)</p>
+      <div id="addMemberList" class="member-pick-list"></div>
+      <button class="btn btn-outline btn-block" onclick="hideModal('addMemberModal')">닫기</button>
+    </div>
+  </div>
+
+  <!-- [모달 3] 병동지정 - 병동 선택 -->
+  <div id="wardSelectModal" class="modal-backdrop hidden" onclick="closeBackdrop(event, 'wardSelectModal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 id="wardSelectTitle" class="modal-title">병동 선택</h3>
+      <p class="modal-sub">당일 총원 1명 이상인 미배정 병동만 표시됩니다. 여러 병동을 선택할 수 있습니다.</p>
+      <div id="wardSelectGrid" class="select-ward-grid"></div>
+      <div class="modal-footer-row">
+        <button class="btn btn-outline" onclick="hideModal('wardSelectModal')">취소</button>
+        <button class="btn btn-primary" onclick="saveUserWardSelection()">선택 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- [모달 4] 병동/건수 저장 시 총원 0 / 공란 통화자 입력 -->
+  <div id="callerModal" class="modal-backdrop hidden" onclick="closeBackdrop(event, 'callerModal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 id="callerModalTitle" class="modal-title">총원 0 / 공란 병동 확인</h3>
+      <p class="modal-sub">총원이 0명(또는 공란)인 병동입니다. 통화자 이름을 입력한 뒤 저장하세요. (엑셀에 함께 기록됩니다)</p>
+      <div id="callerList" class="caller-list"></div>
+      <div class="modal-footer-row">
+        <button class="btn btn-outline" onclick="hideModal('callerModal')">취소</button>
+        <button class="btn btn-primary" onclick="confirmSaveWithCallers()">저장 확정</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     /********************************************************************
      * [설정] Firebase 프로젝트 ID (Cloud Firestore 전용)
      * - 비워두면("") 로컬 테스트 모드(브라우저 저장소)로 작동합니다.
-     * - 예: const FIREBASE_PROJECT_ID = "blood-team-2c24e";
      ********************************************************************/
     const FIREBASE_PROJECT_ID = "blood-team-2c24e";
 
@@ -880,7 +1106,7 @@
     const AUTO_REFRESH_MS = 15 * 1000;    // 15초 자동 리프레시
     const RETENTION_DAYS = 730;           // 최대 2년 보관
 
-    const LOCAL_DB_KEY = "phlebotomy_firestore_local_v1";
+    const LOCAL_DB_KEY = "phlebotomy_firestore_local_v2";
     const SESSION_USER_KEY = "phlebotomy_session_user_id";
 
     // 전역 상태
@@ -888,7 +1114,11 @@
     let todayRecord = emptyDaily();
     let inputDateRecord = null;
     let currentUser = null;
+    let activeTab = "status";
     let selectedWardId = null;
+    let assignTargetUserId = null;
+    let tempSelectedWardIds = new Set();
+    let pendingSavePayload = null;
     let refreshTimer = null;
     let refreshTickCount = 0;
 
@@ -912,18 +1142,20 @@
       ].map((name, idx) => ({ id: "w_" + (idx + 1), name }));
 
       const defaultUsers = [
-        { id: "admin", pw: "1234", name: "관리자", isAdmin: true, canWithdraw: true },
-        { id: "kim",   pw: "1234", name: "김철수", isAdmin: false, canWithdraw: false },
-        { id: "lee",   pw: "1234", name: "이영희", isAdmin: false, canWithdraw: false },
-        { id: "park",  pw: "1234", name: "박민수", isAdmin: false, canWithdraw: true }
+        { id: "admin", pw: "1234", name: "관리자", isAdmin: true,  canWithdraw: true,  isD: false },
+        { id: "kim",   pw: "1234", name: "김철수", isAdmin: false, canWithdraw: false, isD: true },
+        { id: "lee",   pw: "1234", name: "이영희", isAdmin: false, canWithdraw: false, isD: true },
+        { id: "park",  pw: "1234", name: "박민수", isAdmin: false, canWithdraw: true,  isD: true }
       ];
       return { wards: defaultWards, users: defaultUsers };
     }
 
     function emptyDaily() {
       return {
-        counts: {},
-        startWards: {},
+        counts: {},         // { wardId: { regular: ""|num, extra: ""|num } }
+        startWards: {},     // { wardId: true|false }
+        callers: {},        // { wardId: "통화자이름" }
+        assignments: null,  // { initialized: true, memberIds: [...], wardsByUser: { uid: [wid,...] } }
         supportStopped: {},
         wardGreen: {},
         closed: {},
@@ -939,6 +1171,16 @@
       return rBlank && eBlank;
     }
 
+    function getWardTotal(cnt) {
+      if (isWardBlank(cnt)) return 0;
+      return (Number(cnt.regular) || 0) + (Number(cnt.extra) || 0);
+    }
+
+    // 공란이거나 총원이 0이면 회색(채혈 없음·클릭 불가) 처리
+    function isWardInactive(cnt) {
+      return isWardBlank(cnt) || getWardTotal(cnt) === 0;
+    }
+
     function isWardGreenEffective(wardId, record) {
       if (!record) return false;
       if (record.startWards && record.startWards[wardId]) return true;
@@ -949,6 +1191,32 @@
         return true;
       }
       return false;
+    }
+
+    // 당일 병동지정 상태 가져오기 (초기화 안 된 새 날짜면 D 체크 인원만 자동 출력)
+    function getEffectiveAssignments() {
+      const raw = todayRecord.assignments;
+      const validUserIds = new Set(configData.users.map(u => u.id));
+
+      if (!raw || !raw.initialized) {
+        const dMembers = configData.users.filter(u => Boolean(u.isD)).map(u => u.id);
+        return {
+          initialized: false,
+          memberIds: dMembers,
+          wardsByUser: {}
+        };
+      }
+
+      const memberIds = (raw.memberIds || []).filter(id => validUserIds.has(id));
+      const wardsByUser = {};
+      memberIds.forEach(uid => {
+        wardsByUser[uid] = Array.isArray(raw.wardsByUser?.[uid]) ? [...raw.wardsByUser[uid]] : [];
+      });
+      return {
+        initialized: true,
+        memberIds,
+        wardsByUser
+      };
     }
 
     /********************************************************************
@@ -962,7 +1230,6 @@
       return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FIREBASE_PROJECT_ID.trim())}/databases/(default)/documents`;
     }
 
-    // Firestore 안전한 필드명 변환 (동시 수정 충돌 방지용)
     function safeFieldKey(prefix, rawId) {
       const encoded = Array.from(String(rawId))
         .map(ch => /[a-zA-Z0-9]/.test(ch) ? ch : "_" + ch.codePointAt(0).toString(16) + "_")
@@ -980,6 +1247,8 @@
           const val = JSON.parse(f.stringValue);
           if (k === "f_counts") rec.counts = val || {};
           else if (k === "f_startWards") rec.startWards = val || {};
+          else if (k === "f_callers") rec.callers = val || {};
+          else if (k === "f_assignments") rec.assignments = val || null;
           else if (k === "f_withdrawal") rec.withdrawal = val || { active: false, requester: "", at: 0 };
           else if (k.startsWith("st_") && val && val.userId) rec.staff[val.userId] = val;
           else if (k.startsWith("cl_") && val && val.wardId) rec.closed[val.wardId] = val;
@@ -1095,10 +1364,11 @@
         return;
       }
 
-      // Firestore 필드 단위 부분 업데이트 (다른 근무자 데이터 덮어쓰기 방지)
       let fieldKey = "";
       if (subPath === "counts") fieldKey = "f_counts";
       else if (subPath === "startWards") fieldKey = "f_startWards";
+      else if (subPath === "callers") fieldKey = "f_callers";
+      else if (subPath === "assignments") fieldKey = "f_assignments";
       else if (subPath === "withdrawal") fieldKey = "f_withdrawal";
       else if (subPath.startsWith("staff/")) fieldKey = safeFieldKey("st", subPath.slice(6));
       else if (subPath.startsWith("closed/")) fieldKey = safeFieldKey("cl", subPath.slice(7));
@@ -1138,6 +1408,16 @@
       Object.keys(dailyObj).forEach(k => {
         if (k < cutoffStr) delete dailyObj[k];
       });
+    }
+
+    /********************************************************************
+     * 공용 모달 닫기 헬퍼
+     ********************************************************************/
+    function closeBackdrop(e, modalId) {
+      if (e.target.id === modalId) hideModal(modalId);
+    }
+    function hideModal(modalId) {
+      document.getElementById(modalId).classList.add("hidden");
     }
 
     /********************************************************************
@@ -1210,7 +1490,6 @@
       if (refreshTimer) clearInterval(refreshTimer);
       refreshTimer = setInterval(() => {
         refreshTickCount++;
-        // 무료 읽기 한도 절약: 설정(config)은 1분마다, 당일 현황은 15초마다 갱신
         refreshData(refreshTickCount % 4 === 0);
       }, AUTO_REFRESH_MS);
     }
@@ -1225,6 +1504,7 @@
       document.getElementById("currentUserLabel").textContent =
         `${currentUser.name}${roles.length ? " (" + roles.join("/") + ")" : ""}`;
 
+      document.getElementById("tabBtnAssign").classList.remove("hidden");
       document.getElementById("tabBtnInput").classList.remove("hidden");
       document.getElementById("tabBtnAdmin").classList.toggle("hidden", !currentUser.isAdmin);
 
@@ -1234,13 +1514,15 @@
     }
 
     function switchTab(tab) {
-      ["status", "input", "admin"].forEach(t => {
-        document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab);
-        document.getElementById("tabBtn" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
+      activeTab = tab;
+      ["status", "assign", "input", "admin"].forEach(t => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById("tab" + cap).classList.toggle("hidden", t !== tab);
+        document.getElementById("tabBtn" + cap).classList.toggle("active", t === tab);
       });
       document.getElementById("bottomActionBar").classList.toggle("hidden", tab !== "status");
 
-      if (tab === "status") refreshData(true);
+      if (tab === "status" || tab === "assign") refreshData(true);
       if (tab === "input") loadInputDateRecord();
       if (tab === "admin") renderAdminTables();
     }
@@ -1258,9 +1540,14 @@
           configData = await dbGetConfig();
           applyPermissionsUI();
         }
-        todayRecord = await dbGetDaily(getTodayStr());
+        const today = getTodayStr();
+        document.getElementById("topDateLabel").textContent = `(${today})`;
+        todayRecord = await dbGetDaily(today);
         document.getElementById("lastSyncLabel").textContent = getTimeStr();
         renderStatusBoard();
+        if (activeTab === "assign") {
+          renderAssignBoard();
+        }
       } catch (e) {
         console.error(e);
       }
@@ -1310,9 +1597,10 @@
 
       configData.wards.forEach(ward => {
         const cnt = countsObj[ward.id];
-        const inactive = isWardBlank(cnt);
+        const inactive = isWardInactive(cnt);
         const card = document.createElement("div");
 
+        // 공란 또는 총원 0 -> 회색 + 클릭 불가
         if (inactive) {
           card.className = "ward-card inactive";
           card.innerHTML = `
@@ -1413,10 +1701,192 @@
     }
 
     /********************************************************************
-     * 병동 클릭 모달
+     * [탭 2 - 신규] 병동지정 (D 기본출력 · 인원추가/삭제 · 중복배정 차단)
+     ********************************************************************/
+    function renderAssignBoard() {
+      const container = document.getElementById("assignList");
+      container.innerHTML = "";
+
+      const assign = getEffectiveAssignments();
+      const wardMap = new Map(configData.wards.map(w => [w.id, w]));
+      const countsObj = todayRecord.counts || {};
+
+      if (assign.memberIds.length === 0) {
+        container.innerHTML = `
+          <div style="text-align:center;padding:24px 10px;color:#64748b;font-size:13px;font-weight:700;">
+            출력된 채혈자가 없습니다.<br/>
+            상단 <b>[+ 인원추가]</b> 버튼을 누르거나 관리자 설정에서 <b>D</b>를 체크해 주세요.
+          </div>
+        `;
+        return;
+      }
+
+      assign.memberIds.forEach(uid => {
+        const user = configData.users.find(u => u.id === uid);
+        if (!user) return;
+        const myWardIds = (assign.wardsByUser[uid] || []).filter(wid => wardMap.has(wid));
+
+        const row = document.createElement("div");
+        row.className = "assign-row";
+
+        const chipsHtml = myWardIds.length > 0
+          ? myWardIds.map(wid => {
+              const w = wardMap.get(wid);
+              const tot = getWardTotal(countsObj[wid]);
+              return `<span class="assign-ward-chip">
+                ${escapeHtml(w.name)}${tot > 0 ? ` (${tot})` : ""}
+                <button type="button" title="배정 해제" onclick="removeSingleAssignedWard('${uid}','${wid}')">×</button>
+              </span>`;
+            }).join("")
+          : `<span class="assign-empty-hint">배정된 병동 없음</span>`;
+
+        row.innerHTML = `
+          <div class="assign-row-top">
+            <div class="assign-user-info">
+              <span>${escapeHtml(user.name)}</span>
+              ${user.isD ? `<span class="d-badge">D</span>` : ""}
+            </div>
+            <div class="assign-row-btns">
+              <button class="btn btn-primary btn-xs" onclick="openWardSelectModal('${uid}')">병동선택</button>
+              <button class="btn btn-danger btn-xs" onclick="removeMemberFromToday('${uid}')">삭제</button>
+            </div>
+          </div>
+          <div class="assign-wards-wrap">${chipsHtml}</div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function openAddMemberModal() {
+      const assign = getEffectiveAssignments();
+      const inList = new Set(assign.memberIds);
+      const candidates = configData.users.filter(u => !inList.has(u.id));
+
+      const wrap = document.getElementById("addMemberList");
+      wrap.innerHTML = "";
+
+      if (candidates.length === 0) {
+        wrap.innerHTML = `<span style="font-size:13px;color:#64748b;font-weight:700;">추가할 수 있는 근무자가 없습니다. (모든 근무자가 이미 명단에 있습니다)</span>`;
+      } else {
+        candidates.forEach(u => {
+          const btn = document.createElement("button");
+          btn.className = "member-pick-btn";
+          btn.textContent = u.name + (u.isD ? " (D)" : "");
+          btn.onclick = () => addMemberToToday(u.id);
+          wrap.appendChild(btn);
+        });
+      }
+      document.getElementById("addMemberModal").classList.remove("hidden");
+    }
+
+    async function addMemberToToday(userId) {
+      const assign = getEffectiveAssignments();
+      if (!assign.memberIds.includes(userId)) {
+        assign.memberIds.push(userId);
+      }
+      assign.initialized = true;
+      await dbPatchDailyPath(getTodayStr(), "assignments", assign);
+      hideModal("addMemberModal");
+      await refreshData(false);
+    }
+
+    async function removeMemberFromToday(userId) {
+      const user = configData.users.find(u => u.id === userId);
+      if (!confirm(`[${user ? user.name : userId}]님을 오늘 병동지정 명단에서 삭제하시겠습니까?\n(배정된 병동도 함께 해제됩니다)`)) return;
+
+      const assign = getEffectiveAssignments();
+      assign.memberIds = assign.memberIds.filter(id => id !== userId);
+      delete assign.wardsByUser[userId];
+      assign.initialized = true;
+      await dbPatchDailyPath(getTodayStr(), "assignments", assign);
+      await refreshData(false);
+    }
+
+    async function removeSingleAssignedWard(userId, wardId) {
+      const assign = getEffectiveAssignments();
+      assign.wardsByUser[userId] = (assign.wardsByUser[userId] || []).filter(id => id !== wardId);
+      assign.initialized = true;
+      await dbPatchDailyPath(getTodayStr(), "assignments", assign);
+      await refreshData(false);
+    }
+
+    function openWardSelectModal(userId) {
+      assignTargetUserId = userId;
+      const user = configData.users.find(u => u.id === userId);
+      const assign = getEffectiveAssignments();
+      const countsObj = todayRecord.counts || {};
+
+      // 다른 사람에게 이미 배정된 병동 집합
+      const takenByOthers = new Set();
+      Object.keys(assign.wardsByUser).forEach(uid => {
+        if (uid !== userId) {
+          (assign.wardsByUser[uid] || []).forEach(wid => takenByOthers.add(wid));
+        }
+      });
+
+      tempSelectedWardIds = new Set(assign.wardsByUser[userId] || []);
+
+      document.getElementById("wardSelectTitle").textContent = `${user ? user.name : userId}님 병동 선택`;
+
+      // 당일 총원 1명 이상 && 타인에게 미배정된 병동만 표시
+      const availableWards = configData.wards.filter(w => {
+        if (takenByOthers.has(w.id)) return false;
+        return getWardTotal(countsObj[w.id]) >= 1;
+      });
+
+      const grid = document.getElementById("wardSelectGrid");
+      grid.innerHTML = "";
+
+      if (availableWards.length === 0) {
+        grid.style.display = "block";
+        grid.innerHTML = `<div style="text-align:center;padding:18px 8px;font-size:13px;color:#64748b;font-weight:700;">
+          선택 가능한 병동이 없습니다.<br/>(당일 총원 1명 이상이면서 타인에게 미배정된 병동만 표시됩니다)
+        </div>`;
+      } else {
+        grid.style.display = "grid";
+        availableWards.forEach(w => {
+          const tot = getWardTotal(countsObj[w.id]);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "select-ward-item" + (tempSelectedWardIds.has(w.id) ? " selected" : "");
+          btn.innerHTML = `<span>${escapeHtml(w.name)}</span><span class="select-ward-cnt">총 ${tot}명</span>`;
+          btn.onclick = () => {
+            if (tempSelectedWardIds.has(w.id)) {
+              tempSelectedWardIds.delete(w.id);
+              btn.classList.remove("selected");
+            } else {
+              tempSelectedWardIds.add(w.id);
+              btn.classList.add("selected");
+            }
+          };
+          grid.appendChild(btn);
+        });
+      }
+
+      document.getElementById("wardSelectModal").classList.remove("hidden");
+    }
+
+    async function saveUserWardSelection() {
+      if (!assignTargetUserId) return;
+      const assign = getEffectiveAssignments();
+      // 병동 순서대로 정렬해 저장
+      const ordered = configData.wards
+        .map(w => w.id)
+        .filter(wid => tempSelectedWardIds.has(wid));
+
+      assign.wardsByUser[assignTargetUserId] = ordered;
+      assign.initialized = true;
+      await dbPatchDailyPath(getTodayStr(), "assignments", assign);
+      hideModal("wardSelectModal");
+      assignTargetUserId = null;
+      await refreshData(false);
+    }
+
+    /********************************************************************
+     * 병동 클릭 모달 (이동중 / 진행중 / 지원중지 / 병동마감)
      ********************************************************************/
     function openWardModal(wardId) {
-      if (isWardBlank((todayRecord.counts || {})[wardId])) return;
+      if (isWardInactive((todayRecord.counts || {})[wardId])) return;
 
       selectedWardId = wardId;
       const ward = configData.wards.find(w => w.id === wardId);
@@ -1446,12 +1916,8 @@
       document.getElementById("wardModal").classList.remove("hidden");
     }
 
-    function closeWardModal(e) {
-      if (e.target.id === "wardModal") hideWardModal();
-    }
-
     function hideWardModal() {
-      document.getElementById("wardModal").classList.add("hidden");
+      hideModal("wardModal");
       selectedWardId = null;
     }
 
@@ -1594,7 +2060,7 @@
     }
 
     /********************************************************************
-     * [탭 2] 병동/건수 입력 & 엑셀 출력
+     * [탭 3] 병동/건수 입력 (총원 0 회색 · 통화자 입력 팝업) & 엑셀 출력
      ********************************************************************/
     async function loadInputDateRecord() {
       const dateStr = document.getElementById("inputDate").value || getTodayStr();
@@ -1604,33 +2070,39 @@
       const tbody = document.getElementById("countInputTbody");
       tbody.innerHTML = "";
       const startWardsObj = inputDateRecord.startWards || {};
+      const callersObj = inputDateRecord.callers || {};
 
       configData.wards.forEach(ward => {
         const cnt = (inputDateRecord.counts || {})[ward.id];
         const blank = isWardBlank(cnt);
         const regVal = blank ? "" : (cnt.regular === "" || cnt.regular === undefined ? "" : Number(cnt.regular));
         const extVal = blank ? "" : (cnt.extra === "" || cnt.extra === undefined ? "" : Number(cnt.extra));
-        const totalText = blank ? "-" : ((Number(regVal) || 0) + (Number(extVal) || 0));
+        const totalNum = blank ? 0 : ((Number(regVal) || 0) + (Number(extVal) || 0));
+        const totalText = blank ? "-" : totalNum;
+        const inactive = blank || totalNum === 0;
 
         const isClosed = Boolean((inputDateRecord.closed || {})[ward.id]?.isClosed);
         const isStopped = Boolean((inputDateRecord.supportStopped || {})[ward.id]?.stopped);
         const isStart = Boolean(startWardsObj[ward.id]);
+        const callerName = callersObj[ward.id] || "";
 
-        let statusText = blank ? "채혈없음" : (isClosed ? "마감됨" : (isStopped ? "지원중지" : "활성"));
-        let statusColor = blank ? "#94a3b8" : (isClosed ? "#111827" : (isStopped ? "#dc2626" : "#16a34a"));
+        let statusText = inactive
+          ? (callerName ? `없음(${callerName})` : "채혈없음")
+          : (isClosed ? "마감됨" : (isStopped ? "지원중지" : "활성"));
+        let statusColor = inactive ? "#94a3b8" : (isClosed ? "#111827" : (isStopped ? "#dc2626" : "#16a34a"));
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td style="font-weight:800;line-height:1.2;">
             ${escapeHtml(ward.name)}
-            <span id="st_${ward.id}" class="ward-sub-status" style="color:${statusColor};">${statusText}</span>
+            <span id="st_${ward.id}" class="ward-sub-status" style="color:${statusColor};">${escapeHtml(statusText)}</span>
           </td>
           <td>
             <input type="checkbox" class="start-ward-chk" id="start_${ward.id}" ${isStart ? "checked" : ""} aria-label="${escapeHtml(ward.name)} 시작병동" />
           </td>
           <td><input type="number" min="0" id="reg_${ward.id}" value="${regVal}" placeholder="-" oninput="updateRowTotal('${ward.id}')" /></td>
           <td><input type="number" min="0" id="ext_${ward.id}" value="${extVal}" placeholder="-" oninput="updateRowTotal('${ward.id}')" /></td>
-          <td id="tot_${ward.id}" style="font-weight:900;font-size:15px;color:${blank ? "#94a3b8" : "#2563eb"};">${totalText}</td>
+          <td id="tot_${ward.id}" style="font-weight:900;font-size:15px;color:${inactive ? "#94a3b8" : "#2563eb"};">${totalText}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -1650,9 +2122,15 @@
       } else {
         const sum = (Number(rRaw) || 0) + (Number(eRaw) || 0);
         totEl.textContent = sum;
-        totEl.style.color = sum === 0 ? "#dc2626" : "#2563eb";
-        stEl.textContent = "활성";
-        stEl.style.color = "#16a34a";
+        if (sum === 0) {
+          totEl.style.color = "#dc2626";
+          stEl.textContent = "채혈없음(0)";
+          stEl.style.color = "#94a3b8";
+        } else {
+          totEl.style.color = "#2563eb";
+          stEl.textContent = "활성";
+          stEl.style.color = "#16a34a";
+        }
       }
     }
 
@@ -1673,7 +2151,7 @@
       const dateStr = document.getElementById("inputDate").value || getTodayStr();
       const newCounts = {};
       const newStartWards = {};
-      const zeroOrBlankList = [];
+      const zeroWards = [];
 
       configData.wards.forEach(ward => {
         const rRaw = document.getElementById("reg_" + ward.id)?.value.trim() ?? "";
@@ -1683,28 +2161,75 @@
 
         if (rRaw === "" && eRaw === "") {
           newCounts[ward.id] = { regular: "", extra: "" };
-          zeroOrBlankList.push(`${ward.name}(공란)`);
+          zeroWards.push({ id: ward.id, name: ward.name, reason: "공란" });
         } else {
           const rNum = rRaw === "" ? 0 : Math.max(0, Number(rRaw) || 0);
           const eNum = eRaw === "" ? 0 : Math.max(0, Number(eRaw) || 0);
           newCounts[ward.id] = { regular: rNum, extra: eNum };
           if (rNum + eNum === 0) {
-            zeroOrBlankList.push(`${ward.name}(0명)`);
+            zeroWards.push({ id: ward.id, name: ward.name, reason: "총원 0" });
           }
         }
       });
 
-      if (zeroOrBlankList.length > 0) {
-        const msg =
-          `[확인] 총원이 0명이거나 공란인 병동이 ${zeroOrBlankList.length}곳 있습니다.\n\n` +
-          zeroOrBlankList.join(", ") +
-          `\n\n이대로 저장하시겠습니까?`;
-        if (!confirm(msg)) return;
+      const existingCallers = (inputDateRecord && inputDateRecord.callers) || {};
+
+      // 총원 0 또는 공란 병동이 있으면 통화자 입력 팝업 표시
+      if (zeroWards.length > 0) {
+        pendingSavePayload = { dateStr, newCounts, newStartWards, zeroWards };
+        openCallerModal(zeroWards, existingCallers);
+        return;
       }
 
+      // 총원 0 병동이 하나도 없으면 바로 저장 (기존 통화자 초기화)
+      await executeSaveCounts(dateStr, newCounts, newStartWards, {});
+    }
+
+    function openCallerModal(zeroWards, existingCallers) {
+      document.getElementById("callerModalTitle").textContent = `총원 0 / 공란 병동 확인 (${zeroWards.length}곳)`;
+      const listEl = document.getElementById("callerList");
+      listEl.innerHTML = "";
+
+      zeroWards.forEach(w => {
+        const prevName = existingCallers[w.id] || "";
+        const row = document.createElement("div");
+        row.className = "caller-row";
+        row.innerHTML = `
+          <div class="caller-ward-label">
+            ${escapeHtml(w.name)}
+            <span class="caller-ward-sub">${escapeHtml(w.reason)}</span>
+          </div>
+          <div class="caller-input-wrap">
+            <span>통화자:</span>
+            <input type="text" id="caller_inp_${w.id}" value="${escapeHtml(prevName)}" placeholder="이름 입력" />
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+
+      document.getElementById("callerModal").classList.remove("hidden");
+    }
+
+    async function confirmSaveWithCallers() {
+      if (!pendingSavePayload) return;
+      const { dateStr, newCounts, newStartWards, zeroWards } = pendingSavePayload;
+      const newCallers = {};
+
+      zeroWards.forEach(w => {
+        const val = document.getElementById(`caller_inp_${w.id}`)?.value.trim() || "";
+        if (val) newCallers[w.id] = val;
+      });
+
+      hideModal("callerModal");
+      pendingSavePayload = null;
+      await executeSaveCounts(dateStr, newCounts, newStartWards, newCallers);
+    }
+
+    async function executeSaveCounts(dateStr, newCounts, newStartWards, newCallers) {
       await dbPatchDailyPath(dateStr, "counts", newCounts);
       await dbPatchDailyPath(dateStr, "startWards", newStartWards);
-      alert(`${dateStr} 병동/건수 및 시작병동 설정이 저장되었습니다.`);
+      await dbPatchDailyPath(dateStr, "callers", newCallers);
+      alert(`${dateStr} 병동/건수 및 통화자 정보가 저장되었습니다.`);
       await loadInputDateRecord();
       if (dateStr === getTodayStr()) await refreshData(false);
     }
@@ -1727,6 +2252,7 @@
         const closed = rec.closed || {};
         const startWards = rec.startWards || {};
         const stopped = rec.supportStopped || {};
+        const callers = rec.callers || {};
 
         configData.wards.forEach(w => {
           const c = counts[w.id];
@@ -1734,6 +2260,7 @@
           const reg = blank ? "" : (Number(c.regular) || 0);
           const ext = blank ? "" : (Number(c.extra) || 0);
           const tot = blank ? "" : (reg + ext);
+          const inactive = blank || tot === 0;
           const cl = closed[w.id];
           const stp = stopped[w.id];
 
@@ -1744,9 +2271,10 @@
             "정규": reg,
             "추가": ext,
             "총원": tot,
-            "지원중지": (!blank && stp && stp.stopped) ? "지원중지" : "",
-            "마감여부": blank ? "채혈없음" : (cl && cl.isClosed ? "마감" : "미마감"),
-            "마감자": (!blank && cl && cl.isClosed) ? (cl.by || "") : ""
+            "통화자": callers[w.id] || "",
+            "지원중지": (!inactive && stp && stp.stopped) ? "지원중지" : "",
+            "마감여부": inactive ? "채혈없음" : (cl && cl.isClosed ? "마감" : "미마감"),
+            "마감자": (!inactive && cl && cl.isClosed) ? (cl.by || "") : ""
           });
         });
       });
@@ -1776,7 +2304,7 @@
     }
 
     /********************************************************************
-     * [탭 3] 관리자 설정
+     * [탭 4] 관리자 설정 (병동 순서 · 근무자 및 D 체크박스)
      ********************************************************************/
     async function renderAdminTables() {
       configData = await dbGetConfig();
@@ -1807,10 +2335,11 @@
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td style="font-weight:700;">${escapeHtml(u.id)}</td>
-          <td><input type="text" id="u_name_${idx}" value="${escapeHtml(u.name)}" style="min-width:70px;padding:6px;" /></td>
-          <td><input type="text" id="u_pw_${idx}" value="${escapeHtml(u.pw)}" style="min-width:66px;padding:6px;" /></td>
+          <td><input type="text" id="u_name_${idx}" value="${escapeHtml(u.name)}" style="min-width:66px;padding:6px;" /></td>
+          <td><input type="text" id="u_pw_${idx}" value="${escapeHtml(u.pw)}" style="min-width:60px;padding:6px;" /></td>
           <td><input type="checkbox" id="u_adm_${idx}" ${u.isAdmin ? "checked" : ""} /></td>
           <td><input type="checkbox" id="u_wd_${idx}" ${u.canWithdraw ? "checked" : ""} /></td>
+          <td><input type="checkbox" id="u_d_${idx}" ${u.isD ? "checked" : ""} /></td>
           <td style="white-space:nowrap;">
             <button class="btn btn-primary btn-xs" onclick="updateUser(${idx})">저장</button>
             <button class="btn btn-danger btn-xs" onclick="deleteUser(${idx})" ${u.id === currentUser.id ? "disabled" : ""}>삭제</button>
@@ -1859,7 +2388,8 @@
       configData.users.push({
         id, pw, name,
         isAdmin: document.getElementById("newPermAdmin").checked,
-        canWithdraw: document.getElementById("newPermWithdraw").checked
+        canWithdraw: document.getElementById("newPermWithdraw").checked,
+        isD: document.getElementById("newPermD").checked
       });
       await dbSaveConfig(configData);
       document.getElementById("newUserId").value = "";
@@ -1867,6 +2397,7 @@
       document.getElementById("newUserName").value = "";
       document.getElementById("newPermAdmin").checked = false;
       document.getElementById("newPermWithdraw").checked = false;
+      document.getElementById("newPermD").checked = false;
       await renderAdminTables();
     }
 
@@ -1876,6 +2407,7 @@
       u.pw = document.getElementById(`u_pw_${idx}`).value.trim() || u.pw;
       u.isAdmin = document.getElementById(`u_adm_${idx}`).checked;
       u.canWithdraw = document.getElementById(`u_wd_${idx}`).checked;
+      u.isD = document.getElementById(`u_d_${idx}`).checked;
       await dbSaveConfig(configData);
       alert(`[${u.name}] 계정 정보가 저장되었습니다.`);
       await refreshData(false);
