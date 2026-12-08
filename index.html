@@ -339,21 +339,35 @@
       gap: 3px;
     }
     .ward-name {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 900;
       line-height: 1.15;
-      letter-spacing: -0.3px;
+      letter-spacing: -0.4px;
       word-break: keep-all;
     }
     .ward-tag {
-      font-size: 9px;
+      font-size: 9.5px;
       font-weight: 800;
       padding: 2px 5px;
       border-radius: 999px;
       flex-shrink: 0;
+      max-width: 54px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .ward-closed-tag { background: #374151; color: #fde047; }
     .ward-stop-tag { background: #7f1d1d; color: #fef08a; }
+    .ward-assign-tag {
+      background: #e0e7ff;
+      color: #1e40af;
+      border: 1px solid #c7d2fe;
+    }
+    .ward-card.green-active .ward-assign-tag {
+      background: #ffffff;
+      color: #15803d;
+      border-color: #86efac;
+    }
 
     /* 3열 전용 2단 숫자 강조 박스 */
     .count-box {
@@ -406,11 +420,20 @@
       font-size: 11px;
       font-weight: 800;
       text-align: center;
-      padding: 9px 4px;
+      padding: 8px 4px;
       border-radius: 7px;
       background: #cbd5e1;
       color: #64748b;
       margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .inactive-caller {
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #334155;
+      word-break: keep-all;
     }
 
     .staff-list {
@@ -499,7 +522,7 @@
       gap: 8px;
     }
 
-    /* [신규] 병동지정 카드 리스트 */
+    /* 병동지정 카드 리스트 */
     .assign-list {
       display: flex;
       flex-direction: column;
@@ -873,7 +896,7 @@
         <div id="wardGrid" class="ward-grid"></div>
       </section>
 
-      <!-- [탭 2 - 신규] 병동지정 (전체 이용 가능) -->
+      <!-- [탭 2] 병동지정 (전체 이용 가능) -->
       <section id="tabAssign" class="hidden">
         <div class="panel">
           <h2>
@@ -974,7 +997,10 @@
         </div>
 
         <div class="panel">
-          <h2>근무자 계정 및 권한 관리 (20명 이상 가능)</h2>
+          <h2>
+            <span>근무자 계정 및 권한 관리 (20명 이상 가능)</span>
+            <button class="btn btn-primary btn-xs" onclick="saveAllUsers()">변경사항 일괄저장</button>
+          </h2>
           <div class="row-flex" style="margin-bottom:8px;">
             <div>
               <label for="newUserId">아이디</label>
@@ -994,7 +1020,7 @@
             <label><input type="checkbox" id="newPermWithdraw" /> 철수 버튼 권한</label>
             <label><input type="checkbox" id="newPermD" /> D (병동지정 기본출력)</label>
           </div>
-          <button class="btn btn-primary btn-sm" onclick="addUser()">근무자 추가</button>
+          <button class="btn btn-outline btn-sm" style="border-color:#2563eb;color:#2563eb;" onclick="addUser()">+ 근무자 추가</button>
 
           <div class="table-wrap" style="margin-top:14px;">
             <table>
@@ -1006,11 +1032,14 @@
                   <th>관리자</th>
                   <th>철수</th>
                   <th>D</th>
-                  <th>저장/삭제</th>
+                  <th>삭제</th>
                 </tr>
               </thead>
               <tbody id="adminUserTbody"></tbody>
             </table>
+          </div>
+          <div style="margin-top:10px;text-align:right;">
+            <button class="btn btn-primary btn-sm" onclick="saveAllUsers()">변경사항 일괄저장</button>
           </div>
         </div>
       </section>
@@ -1085,7 +1114,7 @@
   <div id="callerModal" class="modal-backdrop hidden" onclick="closeBackdrop(event, 'callerModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
       <h3 id="callerModalTitle" class="modal-title">총원 0 / 공란 병동 확인</h3>
-      <p class="modal-sub">총원이 0명(또는 공란)인 병동입니다. 통화자 이름을 입력한 뒤 저장하세요. (엑셀에 함께 기록됩니다)</p>
+      <p class="modal-sub">총원이 0명(또는 공란)인 병동입니다. 통화자 이름을 입력한 뒤 저장하세요. (회색 카드 및 엑셀에 함께 기록됩니다)</p>
       <div id="callerList" class="caller-list"></div>
       <div class="modal-footer-row">
         <button class="btn btn-outline" onclick="hideModal('callerModal')">취소</button>
@@ -1152,10 +1181,10 @@
 
     function emptyDaily() {
       return {
-        counts: {},         // { wardId: { regular: ""|num, extra: ""|num } }
-        startWards: {},     // { wardId: true|false }
-        callers: {},        // { wardId: "통화자이름" }
-        assignments: null,  // { initialized: true, memberIds: [...], wardsByUser: { uid: [wid,...] } }
+        counts: {},
+        startWards: {},
+        callers: {},
+        assignments: null,
         supportStopped: {},
         wardGreen: {},
         closed: {},
@@ -1176,7 +1205,6 @@
       return (Number(cnt.regular) || 0) + (Number(cnt.extra) || 0);
     }
 
-    // 공란이거나 총원이 0이면 회색(채혈 없음·클릭 불가) 처리
     function isWardInactive(cnt) {
       return isWardBlank(cnt) || getWardTotal(cnt) === 0;
     }
@@ -1193,7 +1221,6 @@
       return false;
     }
 
-    // 당일 병동지정 상태 가져오기 (초기화 안 된 새 날짜면 D 체크 인원만 자동 출력)
     function getEffectiveAssignments() {
       const raw = todayRecord.assignments;
       const validUserIds = new Set(configData.users.map(u => u.id));
@@ -1590,6 +1617,19 @@
       const countsObj = todayRecord.counts || {};
       const closedObj = todayRecord.closed || {};
       const stoppedObj = todayRecord.supportStopped || {};
+      const callersObj = todayRecord.callers || {};
+
+      // 병동지정 담당자 매핑 (wardId -> 담당자 이름)
+      const assign = getEffectiveAssignments();
+      const userNameMap = new Map(configData.users.map(u => [u.id, u.name]));
+      const assignedNameByWard = {};
+      Object.keys(assign.wardsByUser || {}).forEach(uid => {
+        const uName = userNameMap.get(uid);
+        if (!uName) return;
+        (assign.wardsByUser[uid] || []).forEach(wid => {
+          assignedNameByWard[wid] = uName;
+        });
+      });
 
       let activeWardTotal = 0;
       let closedCount = 0;
@@ -1600,14 +1640,18 @@
         const inactive = isWardInactive(cnt);
         const card = document.createElement("div");
 
-        // 공란 또는 총원 0 -> 회색 + 클릭 불가
+        // 공란 또는 총원 0 -> 회색 + 클릭 불가 + 통화자 이름 표시
         if (inactive) {
+          const callerName = callersObj[ward.id] || "";
           card.className = "ward-card inactive";
           card.innerHTML = `
             <div class="ward-header">
               <span class="ward-name">${escapeHtml(ward.name)}</span>
             </div>
-            <div class="inactive-label">채혈 없음</div>
+            <div class="inactive-label">
+              <span>채혈 없음</span>
+              ${callerName ? `<span class="inactive-caller">통화: ${escapeHtml(callerName)}</span>` : ""}
+            </div>
           `;
           grid.appendChild(card);
           return;
@@ -1640,9 +1684,15 @@
         card.className = cardClass;
         card.onclick = () => openWardModal(ward.id);
 
+        // 마감 또는 지원중지 시 지정 담당자 이름은 표시하지 않고 상태 태그만 표시
         let tagHtml = "";
-        if (isClosed) tagHtml = `<span class="ward-tag ward-closed-tag">마감</span>`;
-        else if (isStopped) tagHtml = `<span class="ward-tag ward-stop-tag">중지</span>`;
+        if (isClosed) {
+          tagHtml = `<span class="ward-tag ward-closed-tag">마감</span>`;
+        } else if (isStopped) {
+          tagHtml = `<span class="ward-tag ward-stop-tag">중지</span>`;
+        } else if (assignedNameByWard[ward.id]) {
+          tagHtml = `<span class="ward-tag ward-assign-tag">${escapeHtml(assignedNameByWard[ward.id])}</span>`;
+        }
 
         let membersHtml = "";
         if (isClosed) {
@@ -1701,7 +1751,7 @@
     }
 
     /********************************************************************
-     * [탭 2 - 신규] 병동지정 (D 기본출력 · 인원추가/삭제 · 중복배정 차단)
+     * [탭 2] 병동지정 (D 기본출력 · 인원추가/삭제 · 중복배정 차단)
      ********************************************************************/
     function renderAssignBoard() {
       const container = document.getElementById("assignList");
@@ -1816,7 +1866,6 @@
       const assign = getEffectiveAssignments();
       const countsObj = todayRecord.counts || {};
 
-      // 다른 사람에게 이미 배정된 병동 집합
       const takenByOthers = new Set();
       Object.keys(assign.wardsByUser).forEach(uid => {
         if (uid !== userId) {
@@ -1828,7 +1877,6 @@
 
       document.getElementById("wardSelectTitle").textContent = `${user ? user.name : userId}님 병동 선택`;
 
-      // 당일 총원 1명 이상 && 타인에게 미배정된 병동만 표시
       const availableWards = configData.wards.filter(w => {
         if (takenByOthers.has(w.id)) return false;
         return getWardTotal(countsObj[w.id]) >= 1;
@@ -1869,7 +1917,6 @@
     async function saveUserWardSelection() {
       if (!assignTargetUserId) return;
       const assign = getEffectiveAssignments();
-      // 병동 순서대로 정렬해 저장
       const ordered = configData.wards
         .map(w => w.id)
         .filter(wid => tempSelectedWardIds.has(wid));
@@ -2174,14 +2221,12 @@
 
       const existingCallers = (inputDateRecord && inputDateRecord.callers) || {};
 
-      // 총원 0 또는 공란 병동이 있으면 통화자 입력 팝업 표시
       if (zeroWards.length > 0) {
         pendingSavePayload = { dateStr, newCounts, newStartWards, zeroWards };
         openCallerModal(zeroWards, existingCallers);
         return;
       }
 
-      // 총원 0 병동이 하나도 없으면 바로 저장 (기존 통화자 초기화)
       await executeSaveCounts(dateStr, newCounts, newStartWards, {});
     }
 
@@ -2304,7 +2349,7 @@
     }
 
     /********************************************************************
-     * [탭 4] 관리자 설정 (병동 순서 · 근무자 및 D 체크박스)
+     * [탭 4] 관리자 설정 (병동 순서 · 근무자 일괄저장 및 D 체크박스)
      ********************************************************************/
     async function renderAdminTables() {
       configData = await dbGetConfig();
@@ -2340,8 +2385,7 @@
           <td><input type="checkbox" id="u_adm_${idx}" ${u.isAdmin ? "checked" : ""} /></td>
           <td><input type="checkbox" id="u_wd_${idx}" ${u.canWithdraw ? "checked" : ""} /></td>
           <td><input type="checkbox" id="u_d_${idx}" ${u.isD ? "checked" : ""} /></td>
-          <td style="white-space:nowrap;">
-            <button class="btn btn-primary btn-xs" onclick="updateUser(${idx})">저장</button>
+          <td>
             <button class="btn btn-danger btn-xs" onclick="deleteUser(${idx})" ${u.id === currentUser.id ? "disabled" : ""}>삭제</button>
           </td>
         `;
@@ -2399,17 +2443,25 @@
       document.getElementById("newPermWithdraw").checked = false;
       document.getElementById("newPermD").checked = false;
       await renderAdminTables();
+      await refreshData(false);
     }
 
-    async function updateUser(idx) {
-      const u = configData.users[idx];
-      u.name = document.getElementById(`u_name_${idx}`).value.trim() || u.name;
-      u.pw = document.getElementById(`u_pw_${idx}`).value.trim() || u.pw;
-      u.isAdmin = document.getElementById(`u_adm_${idx}`).checked;
-      u.canWithdraw = document.getElementById(`u_wd_${idx}`).checked;
-      u.isD = document.getElementById(`u_d_${idx}`).checked;
+    async function saveAllUsers() {
+      configData.users.forEach((u, idx) => {
+        const nameEl = document.getElementById(`u_name_${idx}`);
+        const pwEl = document.getElementById(`u_pw_${idx}`);
+        const admEl = document.getElementById(`u_adm_${idx}`);
+        const wdEl = document.getElementById(`u_wd_${idx}`);
+        const dEl = document.getElementById(`u_d_${idx}`);
+        if (nameEl) u.name = nameEl.value.trim() || u.name;
+        if (pwEl) u.pw = pwEl.value.trim() || u.pw;
+        if (admEl) u.isAdmin = admEl.checked;
+        if (wdEl) u.canWithdraw = wdEl.checked;
+        if (dEl) u.isD = dEl.checked;
+      });
       await dbSaveConfig(configData);
-      alert(`[${u.name}] 계정 정보가 저장되었습니다.`);
+      alert("근무자 변동사항이 일괄 저장되었습니다.");
+      await renderAdminTables();
       await refreshData(false);
     }
 
@@ -2420,6 +2472,7 @@
       configData.users.splice(idx, 1);
       await dbSaveConfig(configData);
       await renderAdminTables();
+      await refreshData(false);
     }
 
     function escapeHtml(str) {
