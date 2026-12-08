@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>채혈팀 실시간 업무현황</title>
-  <!-- 엑셀(.xlsx) 내보내기 라이브러리 -->
+  <!-- 엑셀(.xlsx) 내보내기 라이브러리 (차단 시 CSV 자동 대체) -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/xlsx.full.min.js"></script>
   <style>
     :root {
@@ -36,7 +36,6 @@
       transition: background-color 0.25s ease;
     }
 
-    /* 철수 활성화 시 배경 주황색 */
     body.withdraw-active {
       background: var(--orange-bg) !important;
     }
@@ -251,7 +250,6 @@
       color: #2563eb;
       font-weight: 900;
     }
-    /* 대시보드 내 지원중지 붉은 배지 */
     .dash-chip.dash-stopped {
       background: #dc2626;
       border-color: #991b1b;
@@ -314,7 +312,7 @@
       .ward-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
     }
 
-    /* 병동 카드 (기본 흰색) */
+    /* 병동 카드 */
     .ward-card {
       background: var(--card);
       border: 1.5px solid #94a3b8;
@@ -329,28 +327,20 @@
       transition: transform 0.08s, background-color 0.2s;
     }
     .ward-card:active { transform: scale(0.97); }
-
-    /* 시작병동 / 1분 경과 전환 (연두색) */
     .ward-card.green-active {
       background: var(--green-bg);
       border: 2px solid var(--green-border);
     }
-
-    /* 지원중지 병동 (붉은색) */
     .ward-card.support-stopped {
       background: var(--stop-bg);
       color: #ffffff;
       border: 2px solid var(--stop-border);
     }
-
-    /* 마감된 병동 (검은색) */
     .ward-card.closed {
       background: var(--closed-bg);
       color: var(--closed-text);
       border-color: #000;
     }
-
-    /* 채혈 없는 병동 (회색 + 클릭/반응 완전 차단) */
     .ward-card.inactive {
       background: var(--inactive-bg);
       color: var(--inactive-text);
@@ -381,14 +371,8 @@
       border-radius: 999px;
       flex-shrink: 0;
     }
-    .ward-closed-tag {
-      background: #374151;
-      color: #fde047;
-    }
-    .ward-stop-tag {
-      background: #7f1d1d;
-      color: #fef08a;
-    }
+    .ward-closed-tag { background: #374151; color: #fde047; }
+    .ward-stop-tag { background: #7f1d1d; color: #fef08a; }
 
     /* 3열 전용 2단 숫자 강조 박스 */
     .count-box {
@@ -405,15 +389,8 @@
       justify-content: center;
       gap: 3px;
     }
-    .count-total-lbl {
-      font-size: 10px;
-      font-weight: 800;
-    }
-    .count-total-num {
-      font-size: 16px;
-      font-weight: 900;
-      line-height: 1.1;
-    }
+    .count-total-lbl { font-size: 10px; font-weight: 800; }
+    .count-total-num { font-size: 16px; font-weight: 900; line-height: 1.1; }
     .count-sub-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -423,71 +400,26 @@
       font-weight: 800;
       text-align: center;
     }
-    .count-sub-cell {
-      padding: 3px 2px;
-      color: #334155;
-    }
-    .count-sub-cell + .count-sub-cell {
-      border-left: 1px solid #e2e8f0;
-    }
-    .count-sub-cell.extra-on {
-      background: #fef3c7;
-      color: #b45309;
-    }
+    .count-sub-cell { padding: 3px 2px; color: #334155; }
+    .count-sub-cell + .count-sub-cell { border-left: 1px solid #e2e8f0; }
+    .count-sub-cell.extra-on { background: #fef3c7; color: #b45309; }
 
-    /* 연두색 카드 내부 숫자 */
-    .ward-card.green-active .count-box {
-      border-color: #86efac;
-    }
-    .ward-card.green-active .count-total-row {
-      background: #bbf7d0;
-      color: #14532d;
-    }
-    .ward-card.green-active .count-sub-row {
-      background: #f0fdf4;
-      border-top-color: #bbf7d0;
-    }
+    .ward-card.green-active .count-box { border-color: #86efac; }
+    .ward-card.green-active .count-total-row { background: #bbf7d0; color: #14532d; }
+    .ward-card.green-active .count-sub-row { background: #f0fdf4; border-top-color: #bbf7d0; }
 
-    /* 붉은색(지원중지) 카드 내부 숫자 */
-    .ward-card.support-stopped .count-box {
-      border-color: #fca5a5;
-    }
-    .ward-card.support-stopped .count-total-row {
-      background: #991b1b;
-      color: #fef08a;
-    }
-    .ward-card.support-stopped .count-sub-row {
-      background: #b91c1c;
-      border-top-color: #fca5a5;
-    }
-    .ward-card.support-stopped .count-sub-cell {
-      color: #ffffff;
-    }
-    .ward-card.support-stopped .count-sub-cell + .count-sub-cell {
-      border-left-color: #fca5a5;
-    }
-    .ward-card.support-stopped .staff-chip {
-      color: #ffffff;
-    }
+    .ward-card.support-stopped .count-box { border-color: #fca5a5; }
+    .ward-card.support-stopped .count-total-row { background: #991b1b; color: #fef08a; }
+    .ward-card.support-stopped .count-sub-row { background: #b91c1c; border-top-color: #fca5a5; }
+    .ward-card.support-stopped .count-sub-cell { color: #ffffff; }
+    .ward-card.support-stopped .count-sub-cell + .count-sub-cell { border-left-color: #fca5a5; }
+    .ward-card.support-stopped .staff-chip { color: #ffffff; }
 
-    /* 검은색(마감) 카드 내부 숫자 */
-    .ward-card.closed .count-box {
-      border-color: #374151;
-    }
-    .ward-card.closed .count-total-row {
-      background: #1f2937;
-      color: #fde047;
-    }
-    .ward-card.closed .count-sub-row {
-      background: #111827;
-      border-top-color: #374151;
-    }
-    .ward-card.closed .count-sub-cell {
-      color: #e5e7eb;
-    }
-    .ward-card.closed .count-sub-cell + .count-sub-cell {
-      border-left-color: #374151;
-    }
+    .ward-card.closed .count-box { border-color: #374151; }
+    .ward-card.closed .count-total-row { background: #1f2937; color: #fde047; }
+    .ward-card.closed .count-sub-row { background: #111827; border-top-color: #374151; }
+    .ward-card.closed .count-sub-cell { color: #e5e7eb; }
+    .ward-card.closed .count-sub-cell + .count-sub-cell { border-left-color: #374151; }
 
     .inactive-label {
       font-size: 11px;
@@ -568,7 +500,7 @@
       cursor: not-allowed;
     }
 
-    /* 패널 (병동/건수 & 관리자) */
+    /* 패널 */
     .panel {
       background: #fff;
       border-radius: 14px;
@@ -600,19 +532,12 @@
     th { background: #f8fafc; font-weight: 800; white-space: nowrap; }
 
     /* 병동/건수 모바일 최적화 표 */
-    .count-input-table {
-      table-layout: fixed;
-    }
-    .count-input-table th:nth-child(1),
-    .count-input-table td:nth-child(1) { width: 25%; }
-    .count-input-table th:nth-child(2),
-    .count-input-table td:nth-child(2) { width: 15%; }
-    .count-input-table th:nth-child(3),
-    .count-input-table td:nth-child(3) { width: 22%; }
-    .count-input-table th:nth-child(4),
-    .count-input-table td:nth-child(4) { width: 22%; }
-    .count-input-table th:nth-child(5),
-    .count-input-table td:nth-child(5) { width: 16%; }
+    .count-input-table { table-layout: fixed; }
+    .count-input-table th:nth-child(1), .count-input-table td:nth-child(1) { width: 25%; }
+    .count-input-table th:nth-child(2), .count-input-table td:nth-child(2) { width: 15%; }
+    .count-input-table th:nth-child(3), .count-input-table td:nth-child(3) { width: 22%; }
+    .count-input-table th:nth-child(4), .count-input-table td:nth-child(4) { width: 22%; }
+    .count-input-table th:nth-child(5), .count-input-table td:nth-child(5) { width: 16%; }
 
     .count-input-table td input[type="number"] {
       width: 100%;
@@ -683,21 +608,9 @@
       padding: 18px;
       box-shadow: 0 15px 35px rgba(0,0,0,0.25);
     }
-    .modal-title {
-      font-size: 18px;
-      font-weight: 900;
-      margin: 0 0 4px;
-    }
-    .modal-sub {
-      font-size: 13px;
-      color: var(--muted);
-      margin: 0 0 14px;
-    }
-    .modal-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
+    .modal-title { font-size: 18px; font-weight: 900; margin: 0 0 4px; }
+    .modal-sub { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+    .modal-actions { display: flex; flex-direction: column; gap: 9px; }
 
     .hint-box {
       font-size: 12px;
@@ -762,7 +675,6 @@
           <button id="releaseWithdrawBtn" class="btn btn-sm btn-outline hidden" onclick="handleReleaseWithdraw()">철수 해제</button>
         </div>
 
-        <!-- 미완료 병동 대시보드 -->
         <div id="dashboardBox" class="dashboard-box">
           <div class="dashboard-header">
             <div class="dashboard-title">
@@ -790,7 +702,7 @@
         <div id="wardGrid" class="ward-grid"></div>
       </section>
 
-      <!-- [탭 2] 병동/건수 (전체 허용, 시작병동 체크박스, 2년치 엑셀 출력) -->
+      <!-- [탭 2] 병동/건수 -->
       <section id="tabInput" class="hidden">
         <div class="panel">
           <h2>
@@ -844,7 +756,7 @@
         </div>
       </section>
 
-      <!-- [탭 3] 관리자 설정 (병동 순서·추가 / 근무자 / 권한) -->
+      <!-- [탭 3] 관리자 설정 -->
       <section id="tabAdmin" class="hidden">
         <div class="panel">
           <h2>병동 관리 및 표시 순서 변경</h2>
@@ -913,7 +825,7 @@
       </section>
     </main>
 
-    <!-- 하단 고정 컨트롤 바 (병동 현황 탭에서만 표시) -->
+    <!-- 하단 고정 컨트롤 바 -->
     <div id="bottomActionBar" class="bottom-action-bar">
       <div class="bottom-action-inner">
         <button id="refreshBtnBottom" class="bottom-btn bottom-btn-refresh" onclick="manualRefresh()">
@@ -957,18 +869,18 @@
 
   <script>
     /********************************************************************
-     * [설정] Firebase Realtime Database 주소
+     * [설정] Firebase 프로젝트 ID (Cloud Firestore 전용)
      * - 비워두면("") 로컬 테스트 모드(브라우저 저장소)로 작동합니다.
-     * - 실제 서버 연동 시 예: "https://내프로젝트-default-rtdb.asia-southeast1.firebasedatabase.app"
+     * - 예: const FIREBASE_PROJECT_ID = "blood-team-2c24e";
      ********************************************************************/
-    const FIREBASE_DB_URL = "https://blood-team-2c24e-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const FIREBASE_PROJECT_ID = "blood-team-2c24e";
 
     const MOVE_AUTO_MS = 3 * 60 * 1000;   // 이동중 -> 진행중 자동 전환 (3분)
     const GREEN_DELAY_MS = 1 * 60 * 1000; // 빈 흰색 병동 이동중 -> 연두색 전환 (1분)
     const AUTO_REFRESH_MS = 15 * 1000;    // 15초 자동 리프레시
     const RETENTION_DAYS = 730;           // 최대 2년 보관
 
-    const LOCAL_DB_KEY = "phlebotomy_realtime_db_v3";
+    const LOCAL_DB_KEY = "phlebotomy_firestore_local_v1";
     const SESSION_USER_KEY = "phlebotomy_session_user_id";
 
     // 전역 상태
@@ -978,6 +890,7 @@
     let currentUser = null;
     let selectedWardId = null;
     let refreshTimer = null;
+    let refreshTickCount = 0;
 
     function getTodayStr() {
       const d = new Date();
@@ -1009,12 +922,12 @@
 
     function emptyDaily() {
       return {
-        counts: {},         // { wardId: { regular: "" | number, extra: "" | number } }
-        startWards: {},     // { wardId: true | false }
-        supportStopped: {}, // { wardId: { stopped: true, by: "이름", at: timestamp } }
-        wardGreen: {},      // { wardId: { mode: 'pending'|'active', at: timestamp } }
-        closed: {},         // { wardId: { isClosed: true, by: "이름", at: timestamp } }
-        staff: {},          // { userId: { name, wardId, status: 'moving'|'working', movedAt } }
+        counts: {},
+        startWards: {},
+        supportStopped: {},
+        wardGreen: {},
+        closed: {},
+        staff: {},
         withdrawal: { active: false, requester: "", at: 0 }
       };
     }
@@ -1026,7 +939,6 @@
       return rBlank && eBlank;
     }
 
-    // 연두색 적용 여부 판별 (시작병동 체크 OR 진행중 직접선택 OR 이동중 1분 경과)
     function isWardGreenEffective(wardId, record) {
       if (!record) return false;
       if (record.startWards && record.startWards[wardId]) return true;
@@ -1040,10 +952,61 @@
     }
 
     /********************************************************************
-     * 데이터 저장소 추상화 (로컬 테스트 모드 <-> Firebase REST API)
+     * 데이터 저장소 추상화 (로컬 테스트 모드 <-> Cloud Firestore REST API)
      ********************************************************************/
-    function isFirebaseMode() {
-      return Boolean(FIREBASE_DB_URL && FIREBASE_DB_URL.trim().startsWith("http"));
+    function isFirestoreMode() {
+      return Boolean(FIREBASE_PROJECT_ID && FIREBASE_PROJECT_ID.trim().length > 0);
+    }
+
+    function getFirestoreBaseUrl() {
+      return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FIREBASE_PROJECT_ID.trim())}/databases/(default)/documents`;
+    }
+
+    // Firestore 안전한 필드명 변환 (동시 수정 충돌 방지용)
+    function safeFieldKey(prefix, rawId) {
+      const encoded = Array.from(String(rawId))
+        .map(ch => /[a-zA-Z0-9]/.test(ch) ? ch : "_" + ch.codePointAt(0).toString(16) + "_")
+        .join("");
+      return `${prefix}_${encoded}`;
+    }
+
+    function parseFirestoreDailyDoc(doc) {
+      const rec = emptyDaily();
+      const fields = (doc && doc.fields) || {};
+      Object.keys(fields).forEach(k => {
+        const f = fields[k];
+        if (!f || !f.stringValue) return;
+        try {
+          const val = JSON.parse(f.stringValue);
+          if (k === "f_counts") rec.counts = val || {};
+          else if (k === "f_startWards") rec.startWards = val || {};
+          else if (k === "f_withdrawal") rec.withdrawal = val || { active: false, requester: "", at: 0 };
+          else if (k.startsWith("st_") && val && val.userId) rec.staff[val.userId] = val;
+          else if (k.startsWith("cl_") && val && val.wardId) rec.closed[val.wardId] = val;
+          else if (k.startsWith("sp_") && val && val.wardId) rec.supportStopped[val.wardId] = val;
+          else if (k.startsWith("gr_") && val && val.wardId) rec.wardGreen[val.wardId] = val;
+        } catch (e) {}
+      });
+      return rec;
+    }
+
+    async function firestorePatchField(collection, docId, fieldKey, valueObj) {
+      const url = `${getFirestoreBaseUrl()}/${collection}/${encodeURIComponent(docId)}?updateMask.fieldPaths=${encodeURIComponent(fieldKey)}`;
+      const fieldValue = valueObj === null
+        ? { nullValue: null }
+        : { stringValue: JSON.stringify(valueObj) };
+
+      const res = await fetch(url, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fields: { [fieldKey]: fieldValue } })
+      });
+      if (!res.ok) {
+        if (res.status === 403) {
+          alert("Firestore 권한 오류(403): Firebase 콘솔의 Firestore '규칙(Rules)' 탭에서 allow read, write: if true; 를 게시했는지 확인해 주세요.");
+        }
+        throw new Error(`Firestore PATCH failed: ${res.status}`);
+      }
     }
 
     function readLocalAll() {
@@ -1061,48 +1024,59 @@
     }
 
     async function dbGetConfig() {
-      if (!isFirebaseMode()) {
+      if (!isFirestoreMode()) {
         return readLocalAll().config;
       }
-      const res = await fetch(`${FIREBASE_DB_URL.replace(/\/$/, "")}/config.json`);
-      const data = await res.json();
-      if (!data || !data.users) {
+      const res = await fetch(`${getFirestoreBaseUrl()}/config/main`);
+      if (res.status === 404) {
         const def = getDefaultConfig();
         await dbSaveConfig(def);
         return def;
       }
+      if (!res.ok) {
+        if (res.status === 403) {
+          alert("Firestore 권한 오류(403): Firestore 규칙(Rules)을 게시했는지 확인해 주세요.");
+        }
+        throw new Error(`Firestore config GET failed: ${res.status}`);
+      }
+      const doc = await res.json();
+      const rawJson = doc.fields && doc.fields.json && doc.fields.json.stringValue;
+      if (!rawJson) {
+        const def = getDefaultConfig();
+        await dbSaveConfig(def);
+        return def;
+      }
+      const parsed = JSON.parse(rawJson);
       return {
-        wards: Array.isArray(data.wards) ? data.wards : Object.values(data.wards || {}),
-        users: Array.isArray(data.users) ? data.users : Object.values(data.users || {})
+        wards: Array.isArray(parsed.wards) ? parsed.wards : [],
+        users: Array.isArray(parsed.users) ? parsed.users : []
       };
     }
 
     async function dbSaveConfig(cfg) {
-      if (!isFirebaseMode()) {
+      if (!isFirestoreMode()) {
         const all = readLocalAll();
         all.config = cfg;
         writeLocalAll(all);
         return;
       }
-      await fetch(`${FIREBASE_DB_URL.replace(/\/$/, "")}/config.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(cfg)
-      });
+      await firestorePatchField("config", "main", "json", cfg);
     }
 
     async function dbGetDaily(dateStr) {
-      if (!isFirebaseMode()) {
+      if (!isFirestoreMode()) {
         const all = readLocalAll();
         return Object.assign(emptyDaily(), all.daily[dateStr] || {});
       }
-      const res = await fetch(`${FIREBASE_DB_URL.replace(/\/$/, "")}/daily/${dateStr}.json`);
-      const data = await res.json();
-      return Object.assign(emptyDaily(), data || {});
+      const res = await fetch(`${getFirestoreBaseUrl()}/daily/${encodeURIComponent(dateStr)}`);
+      if (res.status === 404) return emptyDaily();
+      if (!res.ok) throw new Error(`Firestore daily GET failed: ${res.status}`);
+      const doc = await res.json();
+      return parseFirestoreDailyDoc(doc);
     }
 
     async function dbPatchDailyPath(dateStr, subPath, value) {
-      if (!isFirebaseMode()) {
+      if (!isFirestoreMode()) {
         const all = readLocalAll();
         if (!all.daily[dateStr]) all.daily[dateStr] = emptyDaily();
         const parts = subPath.split("/");
@@ -1120,25 +1094,41 @@
         writeLocalAll(all);
         return;
       }
-      if (value === null) {
-        await fetch(`${FIREBASE_DB_URL.replace(/\/$/, "")}/daily/${dateStr}/${subPath}.json`, {
-          method: "DELETE"
-        });
-      } else {
-        await fetch(`${FIREBASE_DB_URL.replace(/\/$/, "")}/daily/${dateStr}/${subPath}.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(value)
-        });
-      }
+
+      // Firestore 필드 단위 부분 업데이트 (다른 근무자 데이터 덮어쓰기 방지)
+      let fieldKey = "";
+      if (subPath === "counts") fieldKey = "f_counts";
+      else if (subPath === "startWards") fieldKey = "f_startWards";
+      else if (subPath === "withdrawal") fieldKey = "f_withdrawal";
+      else if (subPath.startsWith("staff/")) fieldKey = safeFieldKey("st", subPath.slice(6));
+      else if (subPath.startsWith("closed/")) fieldKey = safeFieldKey("cl", subPath.slice(7));
+      else if (subPath.startsWith("supportStopped/")) fieldKey = safeFieldKey("sp", subPath.slice(15));
+      else if (subPath.startsWith("wardGreen/")) fieldKey = safeFieldKey("gr", subPath.slice(10));
+      else return;
+
+      await firestorePatchField("daily", dateStr, fieldKey, value);
     }
 
     async function dbGetAllDailyForExport() {
-      if (!isFirebaseMode()) {
+      if (!isFirestoreMode()) {
         return readLocalAll().daily || {};
       }
-      const res = await fetch(`${FIREBASE_DB_URL.replace(/\/$/, "")}/daily.json`);
-      return (await res.json()) || {};
+      const result = {};
+      let pageToken = "";
+      while (true) {
+        const url = `${getFirestoreBaseUrl()}/daily?pageSize=300` +
+          (pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : "");
+        const res = await fetch(url);
+        if (!res.ok) break;
+        const data = await res.json();
+        (data.documents || []).forEach(doc => {
+          const dateStr = doc.name.split("/").pop();
+          result[dateStr] = parseFirestoreDailyDoc(doc);
+        });
+        if (!data.nextPageToken) break;
+        pageToken = data.nextPageToken;
+      }
+      return result;
     }
 
     function pruneOldLocalRecords(dailyObj) {
@@ -1154,11 +1144,17 @@
      * 로그인 / 로그아웃 / 초기화
      ********************************************************************/
     async function initApp() {
-      document.getElementById("modeBadge").textContent = isFirebaseMode()
-        ? "실시간 서버 모드 (Firebase 연결됨)"
+      document.getElementById("modeBadge").textContent = isFirestoreMode()
+        ? "실시간 서버 모드 (Firestore 연결됨)"
         : "로컬 테스트 모드 (같은 PC 멀티탭 테스트 가능)";
 
-      configData = await dbGetConfig();
+      try {
+        configData = await dbGetConfig();
+      } catch (e) {
+        console.error(e);
+        return;
+      }
+
       const savedId = sessionStorage.getItem(SESSION_USER_KEY);
       if (savedId) {
         const found = configData.users.find(u => u.id === savedId);
@@ -1172,7 +1168,12 @@
     async function handleLogin() {
       const id = document.getElementById("loginId").value.trim();
       const pw = document.getElementById("loginPw").value.trim();
-      configData = await dbGetConfig();
+      try {
+        configData = await dbGetConfig();
+      } catch (e) {
+        alert("서버 연결에 실패했습니다. 프로젝트 ID와 Firestore 규칙을 확인해 주세요.");
+        return;
+      }
       const user = configData.users.find(u => u.id === id && u.pw === pw);
       if (!user) {
         alert("아이디 또는 비밀번호가 올바르지 않습니다.");
@@ -1208,7 +1209,9 @@
 
       if (refreshTimer) clearInterval(refreshTimer);
       refreshTimer = setInterval(() => {
-        refreshData();
+        refreshTickCount++;
+        // 무료 읽기 한도 절약: 설정(config)은 1분마다, 당일 현황은 15초마다 갱신
+        refreshData(refreshTickCount % 4 === 0);
       }, AUTO_REFRESH_MS);
     }
 
@@ -1237,7 +1240,7 @@
       });
       document.getElementById("bottomActionBar").classList.toggle("hidden", tab !== "status");
 
-      if (tab === "status") refreshData();
+      if (tab === "status") refreshData(true);
       if (tab === "input") loadInputDateRecord();
       if (tab === "admin") renderAdminTables();
     }
@@ -1245,14 +1248,16 @@
     async function manualRefresh() {
       const btn = document.getElementById("refreshBtnBottom");
       if (btn) btn.textContent = "갱신 중...";
-      await refreshData();
+      await refreshData(true);
       if (btn) btn.textContent = "↻ 새로고침";
     }
 
-    async function refreshData() {
+    async function refreshData(includeConfig = false) {
       try {
-        configData = await dbGetConfig();
-        applyPermissionsUI();
+        if (includeConfig) {
+          configData = await dbGetConfig();
+          applyPermissionsUI();
+        }
         todayRecord = await dbGetDaily(getTodayStr());
         document.getElementById("lastSyncLabel").textContent = getTimeStr();
         renderStatusBoard();
@@ -1308,7 +1313,6 @@
         const inactive = isWardBlank(cnt);
         const card = document.createElement("div");
 
-        // 1) 채혈 없음(공란): 회색 + 클릭/반응 차단
         if (inactive) {
           card.className = "ward-card inactive";
           card.innerHTML = `
@@ -1321,7 +1325,6 @@
           return;
         }
 
-        // 2) 활성 병동
         activeWardTotal++;
         const cInfo = closedObj[ward.id];
         const isClosed = Boolean(cInfo && cInfo.isClosed);
@@ -1341,25 +1344,17 @@
 
         const members = Object.values(staffObj).filter(s => s && s.wardId === ward.id);
 
-        // 우선순위: 마감(검정) > 지원중지(빨강) > 시작/활성(연두) > 대기(흰색)
         let cardClass = "ward-card";
-        if (isClosed) {
-          cardClass += " closed";
-        } else if (isStopped) {
-          cardClass += " support-stopped";
-        } else if (isGreen) {
-          cardClass += " green-active";
-        }
+        if (isClosed) cardClass += " closed";
+        else if (isStopped) cardClass += " support-stopped";
+        else if (isGreen) cardClass += " green-active";
 
         card.className = cardClass;
         card.onclick = () => openWardModal(ward.id);
 
         let tagHtml = "";
-        if (isClosed) {
-          tagHtml = `<span class="ward-tag ward-closed-tag">마감</span>`;
-        } else if (isStopped) {
-          tagHtml = `<span class="ward-tag ward-stop-tag">중지</span>`;
-        }
+        if (isClosed) tagHtml = `<span class="ward-tag ward-closed-tag">마감</span>`;
+        else if (isStopped) tagHtml = `<span class="ward-tag ward-stop-tag">중지</span>`;
 
         let membersHtml = "";
         if (isClosed) {
@@ -1396,7 +1391,6 @@
         grid.appendChild(card);
       });
 
-      // 미완료 대시보드 갱신
       document.getElementById("closedSummary").textContent = `${closedCount} / ${activeWardTotal}`;
       dashPill.textContent = `${unclosedWards.length}곳`;
 
@@ -1419,7 +1413,7 @@
     }
 
     /********************************************************************
-     * 병동 클릭 모달 (이동중 / 진행중 / 지원중지 / 병동마감 / 마감취소)
+     * 병동 클릭 모달
      ********************************************************************/
     function openWardModal(wardId) {
       if (isWardBlank((todayRecord.counts || {})[wardId])) return;
@@ -1468,7 +1462,6 @@
       const prevEntry = staffObj[currentUser.id];
       const prevWardId = prevEntry ? prevEntry.wardId : null;
 
-      // 1) 빈 흰색 병동 진입 시 연두색 전환 규칙 처리
       const othersInTarget = Object.values(staffObj).filter(
         s => s && s.wardId === selectedWardId && s.userId !== currentUser.id
       );
@@ -1477,18 +1470,19 @@
       if (othersInTarget.length === 0 && !alreadyGreen) {
         if (status === "moving") {
           await dbPatchDailyPath(today, `wardGreen/${selectedWardId}`, {
+            wardId: selectedWardId,
             mode: "pending",
             at: Date.now()
           });
         } else if (status === "working") {
           await dbPatchDailyPath(today, `wardGreen/${selectedWardId}`, {
+            wardId: selectedWardId,
             mode: "active",
             at: Date.now()
           });
         }
       }
 
-      // 2) 내 상태 저장 (1인 1병동: 이전 병동에서 자동 제거)
       const entry = {
         userId: currentUser.id,
         name: currentUser.name,
@@ -1498,7 +1492,6 @@
       };
       await dbPatchDailyPath(today, `staff/${currentUser.id}`, entry);
 
-      // 3) 이전 병동이 1분 대기중이었는데 내가 떠나면서 0명이 된 경우 연두색 예약 취소
       if (prevWardId && prevWardId !== selectedWardId) {
         const remainingInPrev = Object.values(staffObj).filter(
           s => s && s.wardId === prevWardId && s.userId !== currentUser.id
@@ -1515,7 +1508,7 @@
       }
 
       hideWardModal();
-      await refreshData();
+      await refreshData(false);
     }
 
     async function toggleSupportStop(shouldStop) {
@@ -1525,6 +1518,7 @@
       if (shouldStop) {
         if (!confirm(`[${ward.name}] 지원중지로 변경하시겠습니까?`)) return;
         await dbPatchDailyPath(today, `supportStopped/${selectedWardId}`, {
+          wardId: selectedWardId,
           stopped: true,
           by: currentUser.name,
           at: Date.now()
@@ -1532,13 +1526,14 @@
       } else {
         if (!confirm(`[${ward.name}] 지원중지를 해제하시겠습니까?`)) return;
         await dbPatchDailyPath(today, `supportStopped/${selectedWardId}`, {
+          wardId: selectedWardId,
           stopped: false,
           by: "",
           at: 0
         });
       }
       hideWardModal();
-      await refreshData();
+      await refreshData(false);
     }
 
     async function toggleWardClose(shouldClose) {
@@ -1548,6 +1543,7 @@
       if (shouldClose) {
         if (!confirm(`[${ward.name}] 병동마감 처리하시겠습니까?`)) return;
         await dbPatchDailyPath(today, `closed/${selectedWardId}`, {
+          wardId: selectedWardId,
           isClosed: true,
           by: currentUser.name,
           at: Date.now()
@@ -1555,13 +1551,14 @@
       } else {
         if (!confirm(`[${ward.name}] 마감을 취소하고 재개하시겠습니까?`)) return;
         await dbPatchDailyPath(today, `closed/${selectedWardId}`, {
+          wardId: selectedWardId,
           isClosed: false,
           by: "",
           at: 0
         });
       }
       hideWardModal();
-      await refreshData();
+      await refreshData(false);
     }
 
     /********************************************************************
@@ -1580,7 +1577,7 @@
         requester: currentUser.name,
         at: Date.now()
       });
-      await refreshData();
+      await refreshData(false);
     }
 
     async function handleReleaseWithdraw() {
@@ -1593,11 +1590,11 @@
         requester: "",
         at: 0
       });
-      await refreshData();
+      await refreshData(false);
     }
 
     /********************************************************************
-     * [탭 2] 병동/건수 입력 (시작병동 체크박스 · 공란/0명 팝업) & 엑셀 출력
+     * [탭 2] 병동/건수 입력 & 엑셀 출력
      ********************************************************************/
     async function loadInputDateRecord() {
       const dateStr = document.getElementById("inputDate").value || getTodayStr();
@@ -1606,7 +1603,6 @@
 
       const tbody = document.getElementById("countInputTbody");
       tbody.innerHTML = "";
-
       const startWardsObj = inputDateRecord.startWards || {};
 
       configData.wards.forEach(ward => {
@@ -1698,7 +1694,6 @@
         }
       });
 
-      // 총원 0 또는 공란 병동 팝업 확인
       if (zeroOrBlankList.length > 0) {
         const msg =
           `[확인] 총원이 0명이거나 공란인 병동이 ${zeroOrBlankList.length}곳 있습니다.\n\n` +
@@ -1711,7 +1706,7 @@
       await dbPatchDailyPath(dateStr, "startWards", newStartWards);
       alert(`${dateStr} 병동/건수 및 시작병동 설정이 저장되었습니다.`);
       await loadInputDateRecord();
-      if (dateStr === getTodayStr()) await refreshData();
+      if (dateStr === getTodayStr()) await refreshData(false);
     }
 
     async function exportExcelRange() {
@@ -1781,7 +1776,7 @@
     }
 
     /********************************************************************
-     * [탭 3] 관리자 설정 (병동 순서 변경·추가 / 근무자 / 권한)
+     * [탭 3] 관리자 설정
      ********************************************************************/
     async function renderAdminTables() {
       configData = await dbGetConfig();
@@ -1833,7 +1828,7 @@
       configData.wards[targetIdx] = temp;
       await dbSaveConfig(configData);
       await renderAdminTables();
-      await refreshData();
+      await refreshData(false);
     }
 
     async function addWard() {
@@ -1843,7 +1838,7 @@
       await dbSaveConfig(configData);
       document.getElementById("newWardName").value = "";
       await renderAdminTables();
-      await refreshData();
+      await refreshData(false);
     }
 
     async function deleteWard(wardId) {
@@ -1851,7 +1846,7 @@
       configData.wards = configData.wards.filter(w => w.id !== wardId);
       await dbSaveConfig(configData);
       await renderAdminTables();
-      await refreshData();
+      await refreshData(false);
     }
 
     async function addUser() {
@@ -1883,7 +1878,7 @@
       u.canWithdraw = document.getElementById(`u_wd_${idx}`).checked;
       await dbSaveConfig(configData);
       alert(`[${u.name}] 계정 정보가 저장되었습니다.`);
-      await refreshData();
+      await refreshData(false);
     }
 
     async function deleteUser(idx) {
