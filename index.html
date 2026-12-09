@@ -87,6 +87,8 @@
     .login-card { width: 100%; max-width: 380px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
     .login-card h1 { margin: 0 0 6px; font-size: 22px; text-align: center; }
     .mode-badge { display: block; text-align: center; font-size: 12px; color: var(--primary-text); background: var(--primary-soft); padding: 5px 8px; border-radius: 999px; margin-bottom: 18px; font-weight: 700; }
+    .login-logo-wrap { margin-top: 18px; display: flex; justify-content: center; }
+    .login-logo-img { width: 120px; height: 120px; border-radius: 20px; object-fit: cover; box-shadow: 0 6px 16px rgba(0,0,0,0.16); }
 
     label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
     input[type="text"], input[type="password"], input[type="number"], input[type="date"], select {
@@ -358,6 +360,31 @@
     .assign-ward-chip button { border: none; background: transparent; color: #15803d; font-weight: 900; font-size: 14px; line-height: 1; cursor: pointer; padding: 0 2px; }
     .assign-empty-hint { font-size: 12px; color: var(--muted); font-weight: 700; }
 
+    /* [신규] 병동선택 모달 3종 인원 집계 요약 바 */
+    .ward-select-summary {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+      margin-bottom: 12px;
+    }
+    .ws-stat-box {
+      background: var(--sub-surface); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 8px 4px; text-align: center;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .ws-stat-box.remain { background: #fff7ed; border-color: #fdba74; }
+    .ws-stat-box.picked { background: #f0fdf4; border-color: #86efac; }
+    body.theme-dark .ws-stat-box.remain { background: #431407; border-color: #c2410c; }
+    body.theme-dark .ws-stat-box.picked { background: #052e16; border-color: #16a34a; }
+    .ws-stat-lbl { font-size: 10.5px; font-weight: 800; color: var(--muted); }
+    .ws-stat-box.remain .ws-stat-lbl { color: #c2410c; }
+    .ws-stat-box.picked .ws-stat-lbl { color: #15803d; }
+    body.theme-dark .ws-stat-box.remain .ws-stat-lbl { color: #fdba74; }
+    body.theme-dark .ws-stat-box.picked .ws-stat-lbl { color: #86efac; }
+    .ws-stat-val { font-size: 16px; font-weight: 900; color: var(--text); }
+    .ws-stat-box.remain .ws-stat-val { color: #ea580c; }
+    .ws-stat-box.picked .ws-stat-val { color: #16a34a; }
+    body.theme-dark .ws-stat-box.remain .ws-stat-val { color: #fb923c; }
+    body.theme-dark .ws-stat-box.picked .ws-stat-val { color: #4ade80; }
+
     /* AI 자동 인식 */
     .ai-box { background: var(--primary-soft); border: 1.5px solid var(--primary); border-radius: 12px; padding: 11px; margin-bottom: 12px; }
     .ai-box-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
@@ -400,7 +427,7 @@
     .modal-actions { display: flex; flex-direction: column; gap: 9px; }
     .modal-footer-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 
-    /* 개인 화면 설정 모달 전용 */
+    /* 개인 화면 설정 모달 */
     .pref-section { margin-bottom: 13px; }
     .pref-label { font-size: 12.5px; font-weight: 900; color: var(--muted); margin-bottom: 6px; display: block; }
     .pref-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
@@ -442,12 +469,11 @@
     .member-pick-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     .member-pick-btn { border: 1.5px solid var(--primary); background: var(--primary-soft); color: var(--primary-text); font-size: 13.5px; font-weight: 800; padding: 9px 12px; border-radius: 10px; cursor: pointer; }
     .member-pick-btn:active { transform: scale(0.96); }
-    .hint-box { font-size: 12px; color: var(--muted); background: var(--sub-surface); border: 1px dashed var(--border); border-radius: 10px; padding: 10px; margin-top: 12px; line-height: 1.5; }
   </style>
 </head>
 <body>
 
-  <!-- 1. 로그인 화면 -->
+  <!-- 1. 로그인 화면 (하단 테스트 계정 삭제 → 아이콘 이미지 배치) -->
   <div id="loginView" class="login-wrap">
     <div class="login-card">
       <h1>채혈팀 업무현황</h1>
@@ -464,11 +490,8 @@
       <button id="installBtnLogin" class="btn btn-success btn-block hidden" style="margin-top:8px;" onclick="triggerPwaInstall()">
         홈 화면에 앱 설치
       </button>
-      <div class="hint-box">
-        <strong>초기 테스트 계정</strong><br/>
-        • 관리자: <b>admin</b> / <b>1234</b> (전체 권한)<br/>
-        • 채혈자: <b>kim</b> / <b>1234</b>, <b>lee</b> / <b>1234</b><br/>
-        • 철수권한: <b>park</b> / <b>1234</b>
+      <div class="login-logo-wrap">
+        <img src="./icon.png" alt="채혈팀 로고" class="login-logo-img" />
       </div>
     </div>
   </div>
@@ -823,11 +846,25 @@
     </div>
   </div>
 
-  <!-- [모달 3] 병동지정 - 병동 선택 -->
+  <!-- [모달 3] 병동지정 - 병동 선택 (당일 총원 / 잔여총원 / 배정인원 합계 추가) -->
   <div id="wardSelectModal" class="modal-backdrop hidden" onclick="closeBackdrop(event, 'wardSelectModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
       <h3 id="wardSelectTitle" class="modal-title">병동 선택</h3>
       <p class="modal-sub">당일 총원 1명 이상인 미배정 병동만 표시됩니다. 여러 병동을 선택할 수 있습니다.</p>
+      <div class="ward-select-summary">
+        <div class="ws-stat-box">
+          <span class="ws-stat-lbl">당일 채혈 총원</span>
+          <span id="wsDayTotal" class="ws-stat-val">0명</span>
+        </div>
+        <div class="ws-stat-box remain">
+          <span class="ws-stat-lbl">배정 후 잔여총원</span>
+          <span id="wsRemainTotal" class="ws-stat-val">0명</span>
+        </div>
+        <div class="ws-stat-box picked">
+          <span class="ws-stat-lbl">배정인원 합계</span>
+          <span id="wsPickedTotal" class="ws-stat-val">0명</span>
+        </div>
+      </div>
       <div id="wardSelectGrid" class="select-ward-grid"></div>
       <div class="modal-footer-row">
         <button class="btn btn-outline" onclick="hideModal('wardSelectModal')">취소</button>
@@ -872,7 +909,7 @@
 
   <script>
     /********************************************************************
-     * [신규] 개인 화면 설정 (localStorage 기기별 독립 저장)
+     * 개인 화면 설정 (localStorage 기기별 독립 저장)
      ********************************************************************/
     const UI_PREF_KEY = "phlebotomy_ui_prefs_v1";
     const DEFAULT_UI_PREFS = { theme: "default", card: "classic", cols: "3", tabPos: "top", dash: "full", font: "md" };
@@ -997,6 +1034,7 @@
     let selectedWardId = null;
     let assignTargetUserId = null;
     let tempSelectedWardIds = new Set();
+    let wardSelectContext = { dayTotal: 0, othersAssignedTotal: 0 };
     let pendingSavePayload = null;
     let refreshTimer = null;
     let refreshTickCount = 0;
@@ -1557,7 +1595,7 @@
     }
 
     /********************************************************************
-     * [탭 2] 병동지정 렌더링
+     * [탭 2] 병동지정 렌더링 및 병동선택 3종 인원 집계
      ********************************************************************/
     function renderAssignBoard() {
       const container = document.getElementById("assignList");
@@ -1679,16 +1717,45 @@
       await refreshData(false);
     }
 
+    // [신규] 병동선택 모달 내 3종 인원 집계 실시간 갱신
+    function updateWardSelectSummary() {
+      const countsObj = todayRecord.counts || {};
+      let pickedTotal = 0;
+      tempSelectedWardIds.forEach(wid => {
+        pickedTotal += getWardTotal(countsObj[wid]);
+      });
+      const remainTotal = Math.max(0, wardSelectContext.dayTotal - wardSelectContext.othersAssignedTotal - pickedTotal);
+
+      document.getElementById("wsDayTotal").textContent = `${wardSelectContext.dayTotal}명`;
+      document.getElementById("wsRemainTotal").textContent = `${remainTotal}명`;
+      document.getElementById("wsPickedTotal").textContent = `${pickedTotal}명`;
+    }
+
     function openWardSelectModal(userId) {
       assignTargetUserId = userId;
       const assign = getEffectiveAssignments();
       const countsObj = todayRecord.counts || {};
+
+      // 당일 채혈 총원 (전체 병동 합계, 앞사람 배정 여부와 무관하게 유지)
+      const dayTotal = configData.wards.reduce((sum, w) => sum + getWardTotal(countsObj[w.id]), 0);
+
+      // 앞사람(다른 근무자)에게 이미 배정 완료된 병동 집합 및 인원 합계
       const takenByOthers = new Set();
       Object.keys(assign.wardsByUser).forEach(uid => {
         if (uid !== userId) (assign.wardsByUser[uid] || []).forEach(wid => takenByOthers.add(wid));
       });
-      tempSelectedWardIds = new Set(assign.wardsByUser[userId] || []);
+      let othersAssignedTotal = 0;
+      configData.wards.forEach(w => {
+        if (takenByOthers.has(w.id)) othersAssignedTotal += getWardTotal(countsObj[w.id]);
+      });
+
+      wardSelectContext = { dayTotal, othersAssignedTotal };
+      tempSelectedWardIds = new Set(
+        (assign.wardsByUser[userId] || []).filter(wid => configData.wards.some(w => w.id === wid) && getWardTotal(countsObj[wid]) >= 1)
+      );
+
       document.getElementById("wardSelectTitle").textContent = `${getMemberDisplayName(userId, assign.memberMeta)}님 병동 선택`;
+      updateWardSelectSummary();
 
       const availableWards = configData.wards.filter(w => !takenByOthers.has(w.id) && getWardTotal(countsObj[w.id]) >= 1);
       const grid = document.getElementById("wardSelectGrid");
@@ -1707,6 +1774,7 @@
           btn.onclick = () => {
             if (tempSelectedWardIds.has(w.id)) { tempSelectedWardIds.delete(w.id); btn.classList.remove("selected"); }
             else { tempSelectedWardIds.add(w.id); btn.classList.add("selected"); }
+            updateWardSelectSummary();
           };
           grid.appendChild(btn);
         });
