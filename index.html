@@ -131,7 +131,7 @@
     }
     body.theme-clinical .topbar-btn { background: #f1f5f9; border-color: #cbd5e1; color: #0f172a; }
 
-    /* 탭 네비게이션 (상단 기본 & 하단 모드) */
+    /* 탭 네비게이션 */
     .tabs { display: flex; gap: 5px; padding: 8px 8px 0; max-width: 1100px; margin: 0 auto; }
     .tab-btn {
       flex: 1; min-height: 40px; padding: 0 4px; border: 1px solid var(--border); background: var(--tab-bg);
@@ -183,13 +183,12 @@
     .dash-empty-text { font-size: 13px; font-weight: 800; color: #15803d; }
     body.theme-dark .dash-empty-text { color: #86efac; }
 
-    /* 대시보드 3종 모드 */
     body.dash-hidden #dashboardBox { display: none !important; }
     body.dash-compact #dashboardBox { padding: 8px 10px; }
     body.dash-compact #dashboardBox .dashboard-header { margin-bottom: 0; }
     body.dash-compact #dashboardChips { display: none !important; }
 
-    /* 범례 & 병동 그리드 (2·3·4열 개인 설정) */
+    /* 범례 & 병동 그리드 */
     .status-toolbar {
       background: var(--panel); border-radius: 10px; padding: 7px 10px; margin-bottom: 8px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
@@ -214,10 +213,10 @@
       body.cols-4 .ward-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
     }
 
-    /* 병동 카드 기본 (classic) */
+    /* 병동 카드 */
     .ward-card {
       background: var(--card); border: 1.5px solid var(--border); border-radius: 11px; padding: 7px 6px;
-      cursor: pointer; display: flex; flex-direction: column; gap: 5px; min-height: 104px;
+      cursor: pointer; display: flex; flex-direction: column; gap: 5px; min-height: 106px;
       box-shadow: 0 2px 4px rgba(15,23,42,0.06); transition: transform 0.08s, background-color 0.2s;
     }
     .ward-card:active { transform: scale(0.97); }
@@ -231,14 +230,22 @@
 
     .ward-header { display: flex; align-items: center; justify-content: space-between; gap: 3px; }
     .ward-name { font-size: calc(13.5px * var(--fs-scale)); font-weight: 900; line-height: 1.15; letter-spacing: -0.4px; word-break: keep-all; }
+
+    /* [개선 5] 카드 우상단 배정자/상태 태그 가시성 강화 */
     .ward-tag {
-      font-size: 9.5px; font-weight: 800; padding: 2px 5px; border-radius: 999px;
-      flex-shrink: 0; max-width: 52px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-size: calc(10.5px * var(--fs-scale)); font-weight: 900; padding: 2px 6px; border-radius: 6px;
+      flex-shrink: 0; max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      letter-spacing: -0.3px;
     }
     .ward-closed-tag { background: #374151; color: #fde047; }
     .ward-stop-tag { background: #7f1d1d; color: #fef08a; }
-    .ward-assign-tag { background: var(--primary-soft); color: var(--primary-text); border: 1px solid var(--border); }
-    .ward-card.green-active .ward-assign-tag { background: #fff; color: #15803d; border-color: #86efac; }
+    .ward-assign-tag {
+      background: var(--primary); color: #ffffff; border: 1px solid rgba(0,0,0,0.12);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+    }
+    .ward-card.green-active .ward-assign-tag {
+      background: #15803d; color: #ffffff; border-color: #14532d;
+    }
 
     .count-box { border-radius: 7px; overflow: hidden; border: 1px solid var(--border); }
     .count-total-row { background: var(--count-total-bg); color: var(--count-total-text); padding: 3px 4px; display: flex; align-items: baseline; justify-content: center; gap: 3px; }
@@ -272,18 +279,35 @@
       display: flex; flex-direction: column; gap: 3px;
     }
     .inactive-caller { font-size: 10.5px; font-weight: 900; color: var(--text); opacity: 0.75; word-break: keep-all; }
-    .staff-list { display: flex; flex-wrap: wrap; gap: 3px 5px; margin-top: auto; padding-top: 2px; }
-    .staff-chip { display: inline-flex; align-items: center; gap: 3px; font-size: calc(11px * var(--fs-scale)); font-weight: 800; line-height: 1.2; color: var(--text); }
-    .closed-by-text { font-size: 11px; color: #fde68a; font-weight: 800; margin-top: auto; line-height: 1.2; }
 
-    /* ===== 카드 스타일 4종 (classic / bar / compact / soft) ===== */
+    /* [개선 2] 최초 시작자 강조 스타일 */
+    .staff-list { display: flex; flex-wrap: wrap; gap: 3px 5px; margin-top: auto; padding-top: 2px; align-items: center; }
+    .staff-chip { display: inline-flex; align-items: center; gap: 3px; font-size: calc(11px * var(--fs-scale)); font-weight: 800; line-height: 1.2; color: var(--text); }
+    .staff-chip.is-starter {
+      background: #fef08a; color: #713f12 !important; border: 1.5px solid #ca8a04;
+      padding: 1px 5px; border-radius: 6px; font-weight: 900;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.14);
+    }
+    .ward-card.support-stopped .staff-chip.is-starter {
+      background: #fef08a; color: #7f1d1d !important; border-color: #ffffff;
+    }
+
+    /* [개선 3] 마감 시 시작자 + 마감자 동시 표시 */
+    .closed-by-text {
+      font-size: calc(10.5px * var(--fs-scale)); font-weight: 800; margin-top: auto; line-height: 1.3;
+      display: flex; flex-direction: column; gap: 1px;
+    }
+    .closed-starter-line { color: #93c5fd; }
+    .closed-closer-line { color: #fde68a; }
+
+    /* ===== 카드 스타일 4종 ===== */
     body.card-bar .ward-card { border-left-width: 5px; border-left-color: var(--primary); border-radius: 8px; }
     body.card-bar .ward-card.green-active { border-left-color: #16a34a; }
     body.card-bar .ward-card.support-stopped { border-left-color: #fde047; }
     body.card-bar .ward-card.closed { border-left-color: #fde047; }
     body.card-bar .ward-card.inactive { border-left-color: #94a3b8; }
 
-    body.card-compact .ward-card { padding: 5px 5px; gap: 3px; min-height: 80px; border-radius: 9px; }
+    body.card-compact .ward-card { padding: 5px 5px; gap: 3px; min-height: 82px; border-radius: 9px; }
     body.card-compact .count-box { display: flex; align-items: center; justify-content: space-between; border: none; background: var(--count-total-bg); padding: 2px 5px; }
     body.card-compact .ward-card.green-active .count-box { background: #bbf7d0; }
     body.card-compact .ward-card.support-stopped .count-box { background: #991b1b; }
@@ -298,12 +322,13 @@
     body.card-soft .count-box { border-radius: 10px; }
 
     /* 4열 전용 미세 압축 */
-    body.cols-4 .ward-card { padding: 5px 4px; min-height: 86px; gap: 3px; }
+    body.cols-4 .ward-card { padding: 5px 4px; min-height: 88px; gap: 3px; }
     body.cols-4 .ward-name { font-size: calc(12px * var(--fs-scale)); }
-    body.cols-4 .ward-tag { font-size: 8.5px; padding: 1px 4px; max-width: 40px; }
+    body.cols-4 .ward-tag { font-size: calc(9.5px * var(--fs-scale)); padding: 1px 4px; max-width: 48px; }
     body.cols-4 .count-total-num { font-size: calc(14px * var(--fs-scale)); }
     body.cols-4 .count-sub-row { font-size: calc(9.5px * var(--fs-scale)); }
     body.cols-4 .staff-chip { font-size: calc(10px * var(--fs-scale)); }
+    body.cols-4 .closed-by-text { font-size: calc(9.5px * var(--fs-scale)); }
 
     /* 하단 컨트롤 바 */
     .bottom-action-bar {
@@ -360,16 +385,9 @@
     .assign-ward-chip button { border: none; background: transparent; color: #15803d; font-weight: 900; font-size: 14px; line-height: 1; cursor: pointer; padding: 0 2px; }
     .assign-empty-hint { font-size: 12px; color: var(--muted); font-weight: 700; }
 
-    /* [신규] 병동선택 모달 3종 인원 집계 요약 바 */
-    .ward-select-summary {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
-      margin-bottom: 12px;
-    }
-    .ws-stat-box {
-      background: var(--sub-surface); border: 1.5px solid var(--border);
-      border-radius: 10px; padding: 8px 4px; text-align: center;
-      display: flex; flex-direction: column; gap: 2px;
-    }
+    /* 병동선택 모달 3종 인원 집계 요약 바 */
+    .ward-select-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+    .ws-stat-box { background: var(--sub-surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 8px 4px; text-align: center; display: flex; flex-direction: column; gap: 2px; }
     .ws-stat-box.remain { background: #fff7ed; border-color: #fdba74; }
     .ws-stat-box.picked { background: #f0fdf4; border-color: #86efac; }
     body.theme-dark .ws-stat-box.remain { background: #431407; border-color: #c2410c; }
@@ -384,6 +402,26 @@
     .ws-stat-box.picked .ws-stat-val { color: #16a34a; }
     body.theme-dark .ws-stat-box.remain .ws-stat-val { color: #fb923c; }
     body.theme-dark .ws-stat-box.picked .ws-stat-val { color: #4ade80; }
+
+    /* [개선 4] 병동 상태 모달 내 추가 인원 입력 박스 */
+    .modal-extra-box {
+      background: var(--sub-surface); border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 10px; margin-bottom: 12px;
+    }
+    .modal-extra-top {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12.5px; font-weight: 900; color: var(--text); margin-bottom: 8px;
+    }
+    .modal-extra-info { font-size: 11.5px; font-weight: 800; color: var(--primary-text); }
+    .modal-extra-controls { display: flex; align-items: center; gap: 6px; }
+    .modal-extra-step {
+      width: 38px; height: 38px; border-radius: 9px; border: 1.5px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 18px; font-weight: 900; cursor: pointer; flex-shrink: 0;
+    }
+    .modal-extra-step:active { transform: scale(0.94); }
+    .modal-extra-controls input {
+      text-align: center; font-weight: 900; font-size: 16px; padding: 7px 6px; height: 38px;
+    }
 
     /* AI 자동 인식 */
     .ai-box { background: var(--primary-soft); border: 1.5px solid var(--primary); border-radius: 12px; padding: 11px; margin-bottom: 12px; }
@@ -473,7 +511,7 @@
 </head>
 <body>
 
-  <!-- 1. 로그인 화면 (하단 테스트 계정 삭제 → 아이콘 이미지 배치) -->
+  <!-- 1. 로그인 화면 -->
   <div id="loginView" class="login-wrap">
     <div class="login-card">
       <h1>채혈팀 업무현황</h1>
@@ -542,10 +580,10 @@
           <div class="legend">
             <span><i class="dot dot-yellow"></i> 이동(3분→진행)</span>
             <span><i class="dot dot-blue"></i> 진행</span>
+            <span>★ 시작자</span>
             <span><i class="dot dot-green"></i> 시작/활성</span>
             <span><i class="dot dot-red"></i> 지원중지</span>
             <span><i class="dot dot-black"></i> 마감</span>
-            <span><i class="dot dot-gray"></i> 없음</span>
           </div>
         </div>
 
@@ -600,7 +638,7 @@
             <input type="file" id="photoFileInput" accept="image/*" class="hidden" onchange="handlePhotoSelected(event)" />
             <p class="ai-sub-hint">
               • <b>PC 빠른 방법:</b> 병원 화면에서 <b>Win + Shift + S</b> 캡처 후 이 화면에서 <b>Ctrl + V</b>를 누르면 즉시 인식됩니다.<br/>
-              • 이미지는 서버에 저장되지 않고 즉시 삭제되며, 확인 후 <b>저장하기</b>를 눌러주세요.
+              • 관리자 등록 병동만 정확히 매칭되며, 확인 후 <b>저장하기</b>를 눌러주세요.
             </p>
           </div>
 
@@ -698,7 +736,7 @@
         <div class="panel">
           <h2>병동 관리 및 표시 순서 변경</h2>
           <div class="row-flex" style="margin-bottom:12px;">
-            <div><label for="newWardName">새 병동명</label><input type="text" id="newWardName" placeholder="예: 91병동, 중환자실" /></div>
+            <div><label for="newWardName">새 병동명</label><input type="text" id="newWardName" placeholder="예: 91병동, HPCU" /></div>
             <div style="flex:0 0 auto;"><button class="btn btn-primary" onclick="addWard()">병동 추가</button></div>
           </div>
           <div class="table-wrap">
@@ -819,11 +857,26 @@
     </div>
   </div>
 
-  <!-- [모달 1] 병동 상태 선택 -->
+  <!-- [모달 1] 병동 상태 선택 + 추가 인원 즉시 입력 -->
   <div id="wardModal" class="modal-backdrop hidden" onclick="closeBackdrop(event, 'wardModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
       <h3 id="modalWardTitle" class="modal-title">병동 선택</h3>
       <p id="modalWardSub" class="modal-sub">원하는 작업을 선택하세요.</p>
+
+      <!-- [개선 4] 추가 인원 입력 (병동/건수 실시간 연동) -->
+      <div id="modalExtraBox" class="modal-extra-box">
+        <div class="modal-extra-top">
+          <span>추가 인원 입력</span>
+          <span id="modalExtraInfo" class="modal-extra-info">정규 0명 · 총 0명</span>
+        </div>
+        <div class="modal-extra-controls">
+          <button type="button" class="modal-extra-step" onclick="stepModalExtra(-1)">−</button>
+          <input type="number" min="0" id="modalExtraInput" value="0" />
+          <button type="button" class="modal-extra-step" onclick="stepModalExtra(1)">+</button>
+          <button type="button" class="btn btn-success btn-sm" style="flex-shrink:0;" onclick="saveModalExtraCount()">저장</button>
+        </div>
+      </div>
+
       <div class="modal-actions">
         <button id="btnActionMoving" class="btn" style="background:#eab308;color:#111827;" onclick="setMyStatus('moving')">● 이동중 (3분 후 자동 진행중)</button>
         <button id="btnActionWorking" class="btn btn-primary" onclick="setMyStatus('working')">● 진행중</button>
@@ -846,7 +899,7 @@
     </div>
   </div>
 
-  <!-- [모달 3] 병동지정 - 병동 선택 (당일 총원 / 잔여총원 / 배정인원 합계 추가) -->
+  <!-- [모달 3] 병동지정 - 병동 선택 -->
   <div id="wardSelectModal" class="modal-backdrop hidden" onclick="closeBackdrop(event, 'wardSelectModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
       <h3 id="wardSelectTitle" class="modal-title">병동 선택</h3>
@@ -1072,7 +1125,7 @@
     function emptyDaily() {
       return {
         counts: {}, startWards: {}, callers: {}, assignments: null,
-        supportStopped: {}, wardGreen: {}, closed: {}, staff: {},
+        supportStopped: {}, wardGreen: {}, closed: {}, staff: {}, starters: {},
         withdrawal: { active: false, requester: "", at: 0 }
       };
     }
@@ -1154,6 +1207,7 @@
           else if (k.startsWith("cl_") && val && val.wardId) rec.closed[val.wardId] = val;
           else if (k.startsWith("sp_") && val && val.wardId) rec.supportStopped[val.wardId] = val;
           else if (k.startsWith("gr_") && val && val.wardId) rec.wardGreen[val.wardId] = val;
+          else if (k.startsWith("sr_") && val && val.wardId) rec.starters[val.wardId] = val;
         } catch (e) {}
       });
       return rec;
@@ -1238,6 +1292,7 @@
       else if (subPath.startsWith("closed/")) fieldKey = safeFieldKey("cl", subPath.slice(7));
       else if (subPath.startsWith("supportStopped/")) fieldKey = safeFieldKey("sp", subPath.slice(15));
       else if (subPath.startsWith("wardGreen/")) fieldKey = safeFieldKey("gr", subPath.slice(10));
+      else if (subPath.startsWith("starters/")) fieldKey = safeFieldKey("sr", subPath.slice(9));
       else return;
       await firestorePatchField("daily", dateStr, fieldKey, value);
     }
@@ -1471,7 +1526,7 @@
     }
 
     /********************************************************************
-     * [탭 1] 병동 현황 렌더링
+     * [탭 1] 병동 현황 렌더링 (시작자 강조 + 마감 시 시작자/마감자 병기)
      ********************************************************************/
     function getEffectiveStatus(staffEntry) {
       if (!staffEntry) return null;
@@ -1497,7 +1552,7 @@
 
       const staffObj = todayRecord.staff || {}, countsObj = todayRecord.counts || {};
       const closedObj = todayRecord.closed || {}, stoppedObj = todayRecord.supportStopped || {};
-      const callersObj = todayRecord.callers || {};
+      const callersObj = todayRecord.callers || {}, startersObj = todayRecord.starters || {};
 
       const assign = getEffectiveAssignments();
       const assignedNameByWard = {};
@@ -1531,6 +1586,7 @@
         activeWardTotal++;
         const cInfo = closedObj[ward.id], isClosed = Boolean(cInfo && cInfo.isClosed);
         const sInfo = stoppedObj[ward.id], isStopped = Boolean(sInfo && sInfo.stopped);
+        const starterInfo = startersObj[ward.id] || null;
         const isGreen = isWardGreenEffective(ward.id, todayRecord);
 
         const reg = Number(cnt.regular) || 0, ext = Number(cnt.extra) || 0, total = reg + ext;
@@ -1551,11 +1607,16 @@
         else if (isStopped) tagHtml = `<span class="ward-tag ward-stop-tag">중지</span>`;
         else if (assignedNameByWard[ward.id]) tagHtml = `<span class="ward-tag ward-assign-tag">${escapeHtml(assignedNameByWard[ward.id])}</span>`;
 
+        // [개선 2, 3] 마감 시 시작자+마감자 동시 표시 / 진행 중 최초 시작자 강조 (이동 시 목록에서 빠지며 강조 자동 해제)
         const membersHtml = isClosed
-          ? `<div class="closed-by-text">마감: ${escapeHtml(cInfo.by || "-")}</div>`
+          ? `<div class="closed-by-text">
+               <span class="closed-starter-line">시작: ${escapeHtml(starterInfo?.name || "-")}</span>
+               <span class="closed-closer-line">마감: ${escapeHtml(cInfo.by || "-")}</span>
+             </div>`
           : `<div class="staff-list">` + members.map(m => {
               const dotClass = getEffectiveStatus(m) === "moving" ? "dot-yellow" : "dot-blue";
-              return `<span class="staff-chip"><i class="dot ${dotClass}"></i>${escapeHtml(m.name)}</span>`;
+              const isStarterHere = Boolean(starterInfo && starterInfo.userId === m.userId);
+              return `<span class="staff-chip${isStarterHere ? " is-starter" : ""}"><i class="dot ${dotClass}"></i>${isStarterHere ? "★" : ""}${escapeHtml(m.name)}</span>`;
             }).join("") + `</div>`;
 
         const extraClass = (!isClosed && !isStopped && ext > 0) ? " extra-on" : "";
@@ -1717,13 +1778,10 @@
       await refreshData(false);
     }
 
-    // [신규] 병동선택 모달 내 3종 인원 집계 실시간 갱신
     function updateWardSelectSummary() {
       const countsObj = todayRecord.counts || {};
       let pickedTotal = 0;
-      tempSelectedWardIds.forEach(wid => {
-        pickedTotal += getWardTotal(countsObj[wid]);
-      });
+      tempSelectedWardIds.forEach(wid => { pickedTotal += getWardTotal(countsObj[wid]); });
       const remainTotal = Math.max(0, wardSelectContext.dayTotal - wardSelectContext.othersAssignedTotal - pickedTotal);
 
       document.getElementById("wsDayTotal").textContent = `${wardSelectContext.dayTotal}명`;
@@ -1736,18 +1794,13 @@
       const assign = getEffectiveAssignments();
       const countsObj = todayRecord.counts || {};
 
-      // 당일 채혈 총원 (전체 병동 합계, 앞사람 배정 여부와 무관하게 유지)
       const dayTotal = configData.wards.reduce((sum, w) => sum + getWardTotal(countsObj[w.id]), 0);
-
-      // 앞사람(다른 근무자)에게 이미 배정 완료된 병동 집합 및 인원 합계
       const takenByOthers = new Set();
       Object.keys(assign.wardsByUser).forEach(uid => {
         if (uid !== userId) (assign.wardsByUser[uid] || []).forEach(wid => takenByOthers.add(wid));
       });
       let othersAssignedTotal = 0;
-      configData.wards.forEach(w => {
-        if (takenByOthers.has(w.id)) othersAssignedTotal += getWardTotal(countsObj[w.id]);
-      });
+      configData.wards.forEach(w => { if (takenByOthers.has(w.id)) othersAssignedTotal += getWardTotal(countsObj[w.id]); });
 
       wardSelectContext = { dayTotal, othersAssignedTotal };
       tempSelectedWardIds = new Set(
@@ -1792,7 +1845,7 @@
     }
 
     /********************************************************************
-     * 화면 캡처 · 클립보드 붙여넣기 · 사진 업로드 AI 자동 인식
+     * [개선 1] 화면 캡처 · 붙여넣기 · 사진 업로드 AI 자동 인식 고도화
      ********************************************************************/
     function getSelectedAiTarget() {
       return document.querySelector('input[name="aiTargetField"]:checked')?.value || "regular";
@@ -1820,7 +1873,7 @@
         stream.getTracks().forEach(t => t.stop()); stream = null;
         const img = new Image();
         img.onload = () => openCropModal(img);
-        img.src = tempCanvas.toDataURL("image/jpeg", 0.92);
+        img.src = tempCanvas.toDataURL("image/jpeg", 0.95);
       } catch (err) {
         if (stream) stream.getTracks().forEach(t => t.stop());
         if (err && err.name !== "NotAllowedError" && err.name !== "AbortError") alert("화면 캡처 오류: " + err.message);
@@ -1901,14 +1954,15 @@
       canvas.addEventListener("touchstart", onDown, { passive: false }); canvas.addEventListener("touchmove", onMove, { passive: false }); window.addEventListener("touchend", onUp);
     })();
 
+    // 전송 화질 상향 (2400px, JPEG 0.95)
     function imageToOptimizedBase64(img, normCrop) {
       const sx = normCrop ? Math.round(normCrop.rx * img.width) : 0, sy = normCrop ? Math.round(normCrop.ry * img.height) : 0;
       const sw = normCrop ? Math.round(normCrop.rw * img.width) : img.width, sh = normCrop ? Math.round(normCrop.rh * img.height) : img.height;
-      const scale = Math.max(sw, sh) > 1600 ? (1600 / Math.max(sw, sh)) : 1;
+      const scale = Math.max(sw, sh) > 2400 ? (2400 / Math.max(sw, sh)) : 1;
       const outCanvas = document.createElement("canvas");
       outCanvas.width = Math.max(1, Math.round(sw * scale)); outCanvas.height = Math.max(1, Math.round(sh * scale));
       outCanvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, outCanvas.width, outCanvas.height);
-      return outCanvas.toDataURL("image/jpeg", 0.88).split(",")[1];
+      return outCanvas.toDataURL("image/jpeg", 0.95).split(",")[1];
     }
 
     async function runCropRecognition() {
@@ -1925,20 +1979,31 @@
       closeCropModal(); await recognizeImageWithGemini(base64);
     }
 
-    function normalizeWardKey(str) { return String(str || "").replace(/\s+/g, "").toUpperCase().replace(/W$/g, "병동"); }
+    // 병동명 정규화 (단순 includes 오매칭 제거, 코드/숫자/HPCU 정확 매칭)
+    function normalizeWardKey(str) {
+      let s = String(str || "").replace(/\s+/g, "").toUpperCase();
+      s = s.replace(/W$/g, "병동");
+      if (/^0+\d+/.test(s)) s = s.replace(/^0+/, "");
+      if (/^\d+$/.test(s)) s = s + "병동";
+      if (s === "HPC" || s === "HPCU" || s.includes("호스피스") || s.includes("완화")) return "HPCU";
+      return s;
+    }
 
     async function recognizeImageWithGemini(base64Jpeg) {
       const apiKey = (configData.geminiApiKey || "").trim(); if (!apiKey) return;
       const overlay = document.getElementById("aiLoadingOverlay");
-      document.getElementById("aiLoadingText").textContent = "AI가 표에서 환자수를 읽고 있습니다...";
+      document.getElementById("aiLoadingText").textContent = "AI가 표에서 병동과 환자수를 읽고 있습니다...";
       overlay.classList.remove("hidden");
 
       const prompt =
         `이 이미지는 병원 병동 채혈 현황 표입니다.\n` +
-        `각 행의 병동명(또는 병동코드)과 '환자수' 열의 숫자만 추출해 주세요. ('처방수'가 아니라 반드시 '환자수' 열)\n` +
-        `등록된 병동 목록: ${JSON.stringify(configData.wards.map(w => w.name))}\n` +
-        `가능하면 등록된 병동 명칭에 맞춰 아래 JSON 형식으로만 응답하세요.\n` +
-        `{"items":[{"wardName":"병동명","count":숫자}]}`;
+        `표에 보이는 모든 행을 누락 없이 있는 그대로 읽어서 JSON으로 반환하세요.\n` +
+        `- wardCode: '병동' 열의 코드 (예: 101W, 61W, HPCU, MIC 등. 열이 하나뿐이면 빈 문자열)\n` +
+        `- wardName: '병동명' 열의 이름 (예: 101병동, 61병동, HPCU, 내과중환자실 등)\n` +
+        `- orderCount: '처방수' 열의 숫자 (처방수 열이 없으면 null)\n` +
+        `- patientCount: '환자수' 열의 숫자 (반드시 처방수가 아닌 환자수 열)\n` +
+        `반드시 아래 JSON 형식으로만 응답하세요:\n` +
+        `{"items":[{"wardCode":"101W","wardName":"101병동","orderCount":1,"patientCount":1}]}`;
 
       const payload = {
         contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: base64Jpeg } }] }],
@@ -1979,43 +2044,80 @@
       const targetField = getSelectedAiTarget();
       const prefix = targetField === "extra" ? "ext_" : "reg_";
       document.querySelectorAll(".ai-filled").forEach(el => el.classList.remove("ai-filled"));
-      const normMap = new Map(configData.wards.map(w => [normalizeWardKey(w.name), w]));
 
-      let matchedCount = 0, totalPatients = 0; const unmatched = [];
-      items.forEach(it => {
-        const rawName = String(it.wardName || "").trim(), cntNum = Number(it.count);
-        if (!rawName || Number.isNaN(cntNum) || cntNum < 0) return;
-        const key = normalizeWardKey(rawName);
-        const ward = normMap.get(key) || configData.wards.find(w => {
-          const wk = normalizeWardKey(w.name);
-          return wk === key + "병동" || wk.includes(key) || key.includes(wk);
-        });
-        if (ward) {
-          const inp = document.getElementById(prefix + ward.id);
-          if (inp) { inp.value = Math.round(cntNum); inp.classList.add("ai-filled"); updateRowTotal(ward.id); matchedCount++; totalPatients += Math.round(cntNum); }
-        } else unmatched.push(`${rawName}(${Math.round(cntNum)})`);
+      // 관리자 등록 병동 화이트리스트 맵 구축
+      const normMap = new Map();
+      configData.wards.forEach(w => {
+        normMap.set(normalizeWardKey(w.name), w);
+        const rawUpper = String(w.name || "").replace(/\s+/g, "").toUpperCase();
+        normMap.set(rawUpper, w);
       });
 
-      let msg = `[자동 입력 완료 — ${targetField === "extra" ? "추가" : "정규"} 칸]\n• 매칭된 병동: ${matchedCount}곳\n• 인식된 환자수 합계: ${totalPatients}명\n\n노란색 칸을 확인한 뒤 [저장하기]를 눌러주세요.`;
+      let matchedCount = 0, totalPatients = 0;
+      const unmatched = [], warnings = [];
+
+      items.forEach(it => {
+        const rawCode = String(it.wardCode || "").trim();
+        const rawName = String(it.wardName || "").trim();
+        const cntNum = Number(it.patientCount ?? it.count);
+        const ordNum = (it.orderCount !== null && it.orderCount !== undefined && it.orderCount !== "") ? Number(it.orderCount) : null;
+
+        if ((!rawCode && !rawName) || Number.isNaN(cntNum) || cntNum < 0) return;
+
+        const keyName = rawName ? normalizeWardKey(rawName) : "";
+        const keyCode = rawCode ? normalizeWardKey(rawCode) : "";
+        const ward = (keyName && normMap.get(keyName)) || (keyCode && normMap.get(keyCode)) || null;
+
+        if (ward) {
+          const inp = document.getElementById(prefix + ward.id);
+          if (inp) {
+            const rounded = Math.round(cntNum);
+            inp.value = rounded;
+            inp.classList.add("ai-filled");
+            updateRowTotal(ward.id);
+            matchedCount++;
+            totalPatients += rounded;
+            if (ordNum !== null && !Number.isNaN(ordNum) && ordNum > 0 && rounded > ordNum) {
+              warnings.push(`${ward.name} (환자수 ${rounded} > 처방수 ${ordNum})`);
+            }
+          }
+        } else {
+          const label = rawName || rawCode;
+          unmatched.push(`${label}(${Math.round(cntNum)})`);
+        }
+      });
+
+      let msg = `[자동 입력 완료 — ${targetField === "extra" ? "추가" : "정규"} 칸]\n• 등록 병동 매칭: ${matchedCount}곳\n• 인식된 환자수 합계: ${totalPatients}명\n\n노란색 칸을 확인한 뒤 [저장하기]를 눌러주세요.`;
+      if (warnings.length > 0) msg += `\n\n⚠ 확인 필요 (처방수/환자수 역전 의심):\n${warnings.join(", ")}`;
       if (unmatched.length > 0) msg += `\n\n※ 미등록 제외 항목:\n${unmatched.join(", ")}`;
       alert(msg);
     }
 
     /********************************************************************
-     * 병동 상태 모달 & 철수
+     * 병동 상태 모달 (추가 인원 입력 + 최초 시작자 기록 + 철수)
      ********************************************************************/
     function openWardModal(wardId) {
-      if (isWardInactive((todayRecord.counts || {})[wardId])) return;
+      const cnt = (todayRecord.counts || {})[wardId];
+      if (isWardInactive(cnt)) return;
       selectedWardId = wardId;
       const ward = configData.wards.find(w => w.id === wardId); if (!ward) return;
       const cInfo = (todayRecord.closed || {})[wardId], isClosed = Boolean(cInfo?.isClosed);
       const sInfo = (todayRecord.supportStopped || {})[wardId], isStopped = Boolean(sInfo?.stopped);
+      const starterInfo = (todayRecord.starters || {})[wardId];
 
       document.getElementById("modalWardTitle").textContent = ward.name;
       document.getElementById("modalWardSub").textContent = isClosed
-        ? `현재 마감 상태입니다. (마감자: ${cInfo.by || "-"})`
+        ? `마감 상태 (시작: ${starterInfo?.name || "-"} / 마감: ${cInfo.by || "-"})`
         : isStopped ? `현재 지원중지 상태입니다. (설정: ${sInfo.by || "-"})`
         : `${currentUser.name}님의 상태를 선택하세요.`;
+
+      // [개선 4] 추가 인원 입력 박스 세팅
+      const extraBox = document.getElementById("modalExtraBox");
+      extraBox.classList.toggle("hidden", isClosed);
+      const regNum = Number(cnt?.regular) || 0;
+      const extNum = Number(cnt?.extra) || 0;
+      document.getElementById("modalExtraInput").value = extNum;
+      document.getElementById("modalExtraInfo").textContent = `정규 ${regNum}명 · 총 ${regNum + extNum}명`;
 
       document.getElementById("btnActionMoving").classList.toggle("hidden", isClosed);
       document.getElementById("btnActionWorking").classList.toggle("hidden", isClosed);
@@ -2025,12 +2127,45 @@
       document.getElementById("btnActionReopen").classList.toggle("hidden", !isClosed);
       document.getElementById("wardModal").classList.remove("hidden");
     }
+
     function hideWardModal() { hideModal("wardModal"); selectedWardId = null; }
+
+    function stepModalExtra(delta) {
+      const inp = document.getElementById("modalExtraInput");
+      const next = Math.max(0, (Number(inp.value) || 0) + delta);
+      inp.value = next;
+      const cnt = (todayRecord.counts || {})[selectedWardId];
+      const regNum = Number(cnt?.regular) || 0;
+      document.getElementById("modalExtraInfo").textContent = `정규 ${regNum}명 · 총 ${regNum + next}명`;
+    }
+
+    async function saveModalExtraCount() {
+      if (!selectedWardId) return;
+      const nextExtra = Math.max(0, Math.round(Number(document.getElementById("modalExtraInput").value) || 0));
+      const today = getTodayStr();
+      const updatedCounts = { ...(todayRecord.counts || {}) };
+      const prev = updatedCounts[selectedWardId] || { regular: 0, extra: 0 };
+      updatedCounts[selectedWardId] = {
+        regular: prev.regular === "" || prev.regular === undefined ? 0 : Number(prev.regular),
+        extra: nextExtra
+      };
+      await dbPatchDailyPath(today, "counts", updatedCounts);
+      todayRecord.counts = updatedCounts;
+      hideWardModal();
+      await refreshData(false);
+    }
 
     async function setMyStatus(status) {
       if (!selectedWardId) return;
       const today = getTodayStr(), staffObj = todayRecord.staff || {};
       const prevWardId = staffObj[currentUser.id]?.wardId || null;
+
+      // [개선 2] 해당 병동의 최초 시작자가 아직 없으면 현재 근무자를 시작자로 기록
+      if (!(todayRecord.starters && todayRecord.starters[selectedWardId])) {
+        await dbPatchDailyPath(today, `starters/${selectedWardId}`, {
+          wardId: selectedWardId, userId: currentUser.id, name: currentUser.name, at: Date.now()
+        });
+      }
 
       const othersInTarget = Object.values(staffObj).filter(s => s && s.wardId === selectedWardId && s.userId !== currentUser.id);
       if (othersInTarget.length === 0 && !isWardGreenEffective(selectedWardId, todayRecord)) {
@@ -2216,11 +2351,12 @@
           const c = (rec.counts || {})[w.id], blank = isWardBlank(c);
           const reg = blank ? "" : (Number(c.regular) || 0), ext = blank ? "" : (Number(c.extra) || 0);
           const tot = blank ? "" : (reg + ext), inactive = blank || tot === 0;
-          const cl = (rec.closed || {})[w.id], stp = (rec.supportStopped || {})[w.id];
+          const cl = (rec.closed || {})[w.id], stp = (rec.supportStopped || {})[w.id], sr = (rec.starters || {})[w.id];
           rows.push({
             "날짜": dateStr, "병동": w.name, "시작병동": (rec.startWards || {})[w.id] ? "Y" : "",
             "정규": reg, "추가": ext, "총원": tot, "통화자": (rec.callers || {})[w.id] || "",
             "지원중지": (!inactive && stp?.stopped) ? "지원중지" : "",
+            "시작자": (!inactive && sr?.name) ? sr.name : "",
             "마감여부": inactive ? "채혈없음" : (cl?.isClosed ? "마감" : "미마감"),
             "마감자": (!inactive && cl?.isClosed) ? (cl.by || "") : ""
           });
