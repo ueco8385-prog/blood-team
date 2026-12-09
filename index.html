@@ -15,35 +15,83 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="채혈현황" />
 
+  <!-- 엑셀 내보내기 라이브러리 (defer 적용으로 초기 구동 속도 최적화) -->
   <script defer src="https://cdn.sheetjs.com/xlsx-0.20.2/package/xlsx.full.min.js"></script>
   <style>
     :root {
-      --bg: #eef2f6; --card: #ffffff; --text: #111827; --muted: #6b7280;
-      --border: #cbd5e1; --primary: #2563eb; --danger: #dc2626;
-      --orange-bg: #fb923c; --closed-bg: #111827; --closed-text: #f9fafb;
+      --bg: #eef2f6; --card: #ffffff; --panel: #ffffff; --text: #111827; --muted: #6b7280;
+      --border: #cbd5e1; --primary: #2563eb; --primary-soft: #eff6ff; --primary-text: #1e40af;
+      --topbar-bg: #0f172a; --topbar-text: #ffffff; --topbar-sub: #cbd5e1;
+      --tab-bg: #ffffff; --tab-text: #334155; --sub-surface: #f8fafc;
+      --count-total-bg: #dbeafe; --count-total-text: #1e3a8a;
+      --danger: #dc2626; --orange-bg: #fb923c;
+      --closed-bg: #111827; --closed-text: #f9fafb;
       --inactive-bg: #e2e8f0; --inactive-text: #94a3b8;
       --green-bg: #dcfce7; --green-border: #22c55e;
       --stop-bg: #dc2626; --stop-border: #991b1b;
+      --fs-scale: 1;
     }
+
+    /* ===== 개인 컬러 테마 7종 ===== */
+    body.theme-crimson {
+      --bg: #fdf2f4; --primary: #8c1d32; --primary-soft: #fce7eb; --primary-text: #7b0d1e;
+      --topbar-bg: #7b0d1e; --topbar-sub: #f8cbd3;
+      --count-total-bg: #fce7eb; --count-total-text: #7b0d1e; --border: #e5c3c9;
+    }
+    body.theme-clinical {
+      --bg: #f8fafc; --primary: #0284c7; --primary-soft: #e0f2fe; --primary-text: #0369a1;
+      --topbar-bg: #ffffff; --topbar-text: #0f172a; --topbar-sub: #64748b;
+      --count-total-bg: #e0f2fe; --count-total-text: #0c4a6e; --border: #e2e8f0;
+    }
+    body.theme-teal {
+      --bg: #f0fdfa; --primary: #0d9488; --primary-soft: #ccfbf1; --primary-text: #115e59;
+      --topbar-bg: #115e59; --topbar-sub: #99f6e4;
+      --count-total-bg: #ccfbf1; --count-total-text: #134e4a; --border: #b5e3dc;
+    }
+    body.theme-slate {
+      --bg: #e2e8f0; --primary: #334155; --primary-soft: #f1f5f9; --primary-text: #1e293b;
+      --topbar-bg: #1e293b; --topbar-sub: #cbd5e1;
+      --count-total-bg: #e2e8f0; --count-total-text: #0f172a; --border: #94a3b8;
+    }
+    body.theme-warm {
+      --bg: #faf6f0; --card: #fffdf9; --panel: #fffdf9; --primary: #b45309; --primary-soft: #fef3c7; --primary-text: #92400e;
+      --topbar-bg: #451a03; --topbar-sub: #fde68a;
+      --count-total-bg: #fef3c7; --count-total-text: #78350f; --border: #e7d8c5; --sub-surface: #faf5ee;
+    }
+    body.theme-dark {
+      --bg: #0b1220; --card: #162032; --panel: #162032; --text: #f1f5f9; --muted: #94a3b8;
+      --border: #334155; --primary: #3b82f6; --primary-soft: #1e3a5f; --primary-text: #93c5fd;
+      --topbar-bg: #020617; --topbar-text: #f8fafc; --topbar-sub: #94a3b8;
+      --tab-bg: #1e293b; --tab-text: #cbd5e1; --sub-surface: #0f172a;
+      --count-total-bg: #1e3a5f; --count-total-text: #bfdbfe;
+      --inactive-bg: #1e293b; --inactive-text: #64748b;
+    }
+
+    /* ===== 글자 크기 3단계 ===== */
+    body.fs-sm { --fs-scale: 0.9; }
+    body.fs-md { --fs-scale: 1; }
+    body.fs-lg { --fs-scale: 1.13; }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
       background: var(--bg); color: var(--text); min-height: 100vh;
-      transition: background-color 0.25s ease;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
     body.withdraw-active { background: var(--orange-bg) !important; }
     .hidden { display: none !important; }
 
     /* 로그인 */
     .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .login-card { width: 100%; max-width: 380px; background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
+    .login-card { width: 100%; max-width: 380px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
     .login-card h1 { margin: 0 0 6px; font-size: 22px; text-align: center; }
-    .mode-badge { display: block; text-align: center; font-size: 12px; color: var(--primary); background: #eff6ff; padding: 5px 8px; border-radius: 999px; margin-bottom: 18px; font-weight: 700; }
+    .mode-badge { display: block; text-align: center; font-size: 12px; color: var(--primary-text); background: var(--primary-soft); padding: 5px 8px; border-radius: 999px; margin-bottom: 18px; font-weight: 700; }
 
-    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: #374151; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
     input[type="text"], input[type="password"], input[type="number"], input[type="date"], select {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; background: #fff;
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 15px; background: var(--card); color: var(--text);
     }
     .form-group { margin-bottom: 12px; }
 
@@ -59,28 +107,46 @@
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-warning { background: #ea580c; color: #fff; }
     .btn-success { background: #16a34a; color: #fff; }
-    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline { background: var(--card); color: var(--text); border: 1px solid var(--border); }
     .btn-sm { min-height: 36px; padding: 6px 10px; font-size: 13px; }
     .btn-xs { min-height: 30px; padding: 4px 8px; font-size: 12px; }
     .btn-block { width: 100%; }
 
-    /* 상단 헤더 & 탭 */
+    /* 상단 헤더 */
     .topbar {
-      position: sticky; top: 0; z-index: 30; background: #0f172a; color: #fff;
-      padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      position: sticky; top: 0; z-index: 30; background: var(--topbar-bg); color: var(--topbar-text);
+      padding: 9px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      border-bottom: 1px solid rgba(148,163,184,0.2);
     }
-    .topbar-left { display: flex; flex-direction: column; gap: 2px; }
-    .topbar-title { font-size: 15px; font-weight: 800; }
-    .topbar-sub { font-size: 11px; color: #cbd5e1; }
-    .topbar-right { display: flex; align-items: center; gap: 6px; }
+    .topbar-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .topbar-title { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-sub { font-size: 11px; color: var(--topbar-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .topbar-btn {
+      min-height: 32px; padding: 5px 8px; border-radius: 8px; font-size: 12px; font-weight: 800;
+      cursor: pointer; border: 1px solid rgba(148,163,184,0.45);
+      background: rgba(255,255,255,0.12); color: var(--topbar-text);
+    }
+    body.theme-clinical .topbar-btn { background: #f1f5f9; border-color: #cbd5e1; color: #0f172a; }
 
+    /* 탭 네비게이션 (상단 기본 & 하단 모드) */
     .tabs { display: flex; gap: 5px; padding: 8px 8px 0; max-width: 1100px; margin: 0 auto; }
     .tab-btn {
-      flex: 1; min-height: 40px; padding: 0 4px; border: 1px solid var(--border); background: #fff;
+      flex: 1; min-height: 40px; padding: 0 4px; border: 1px solid var(--border); background: var(--tab-bg);
       border-radius: 10px; font-size: 12.5px; font-weight: 800; letter-spacing: -0.4px;
-      white-space: nowrap; color: #334155; cursor: pointer;
+      white-space: nowrap; color: var(--tab-text); cursor: pointer;
     }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    body.tab-bottom .tabs {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; max-width: none;
+      background: var(--topbar-bg); padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+      border-top: 1px solid rgba(148,163,184,0.28); box-shadow: 0 -4px 12px rgba(0,0,0,0.16);
+    }
+    body.tab-bottom .tab-btn { min-height: 38px; border-radius: 9px; }
+    body.tab-bottom .bottom-action-bar { bottom: calc(52px + env(safe-area-inset-bottom)); padding: 8px 12px; }
+    body.tab-bottom .container { padding-bottom: 144px; }
+
     .container { max-width: 1100px; margin: 0 auto; padding: 8px 8px 92px; }
 
     /* 철수 배너 & 대시보드 */
@@ -90,32 +156,42 @@
       font-weight: 800; font-size: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.22);
     }
     .dashboard-box {
-      background: #fff; border: 2px solid #2563eb; border-radius: 12px; padding: 10px;
-      margin-bottom: 8px; box-shadow: 0 3px 8px rgba(37,99,235,0.1);
+      background: var(--panel); border: 2px solid var(--primary); border-radius: 12px; padding: 10px;
+      margin-bottom: 8px; box-shadow: 0 3px 8px rgba(15,23,42,0.08);
     }
     .dashboard-box.all-done { border-color: #16a34a; background: #f0fdf4; }
+    body.theme-dark .dashboard-box.all-done { background: #064e3b; }
     .dashboard-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
-    .dashboard-title { font-size: 13px; font-weight: 900; color: #1e3a8a; display: flex; align-items: center; gap: 6px; }
+    .dashboard-title { font-size: calc(13px * var(--fs-scale)); font-weight: 900; color: var(--primary-text); display: flex; align-items: center; gap: 6px; }
     .dashboard-box.all-done .dashboard-title { color: #15803d; }
+    body.theme-dark .dashboard-box.all-done .dashboard-title { color: #86efac; }
     .dashboard-count-pill { background: #dc2626; color: #fff; font-size: 11px; font-weight: 900; padding: 2px 7px; border-radius: 999px; }
     .dashboard-box.all-done .dashboard-count-pill { background: #16a34a; }
-    .dashboard-summary { font-size: 11px; font-weight: 800; color: #475569; }
+    .dashboard-summary { font-size: 11px; font-weight: 800; color: var(--muted); }
     .dashboard-chips { display: flex; flex-wrap: wrap; gap: 5px; }
     .dash-chip {
-      border: 1px solid #bfdbfe; background: #eff6ff; color: #1e40af; font-size: 12px; font-weight: 800;
-      padding: 5px 9px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+      border: 1px solid var(--border); background: var(--primary-soft); color: var(--primary-text);
+      font-size: calc(12px * var(--fs-scale)); font-weight: 800; padding: 5px 9px; border-radius: 8px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
     }
     .dash-chip:active { transform: scale(0.95); }
-    .dash-chip-num { font-size: 11px; color: #2563eb; font-weight: 900; }
+    .dash-chip-num { font-size: 11px; font-weight: 900; opacity: 0.9; }
     .dash-chip.dash-stopped { background: #dc2626; border-color: #991b1b; color: #fff; }
     .dash-chip.dash-stopped .dash-chip-num { color: #fde047; }
     .dash-empty-text { font-size: 13px; font-weight: 800; color: #15803d; }
+    body.theme-dark .dash-empty-text { color: #86efac; }
 
-    /* 범례 & 병동 카드 */
+    /* 대시보드 3종 모드 */
+    body.dash-hidden #dashboardBox { display: none !important; }
+    body.dash-compact #dashboardBox { padding: 8px 10px; }
+    body.dash-compact #dashboardBox .dashboard-header { margin-bottom: 0; }
+    body.dash-compact #dashboardChips { display: none !important; }
+
+    /* 범례 & 병동 그리드 (2·3·4열 개인 설정) */
     .status-toolbar {
-      background: rgba(255,255,255,0.94); border-radius: 10px; padding: 7px 10px; margin-bottom: 8px;
+      background: var(--panel); border-radius: 10px; padding: 7px 10px; margin-bottom: 8px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
-      border: 1px solid rgba(0,0,0,0.08);
+      border: 1px solid var(--border);
     }
     .legend { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; flex-wrap: wrap; }
     .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
@@ -123,50 +199,59 @@
     .dot-blue { background: #2563eb; border: 1px solid #1d4ed8; }
     .dot-green { background: #22c55e; border: 1px solid #15803d; }
     .dot-red { background: #dc2626; border: 1px solid #991b1b; }
-    .dot-black { background: #111827; }
+    .dot-black { background: #111827; border: 1px solid #475569; }
     .dot-gray { background: #94a3b8; }
 
     .ward-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-    @media (min-width: 720px) { .ward-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; } }
-    @media (min-width: 1020px) { .ward-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; } }
+    body.cols-2 .ward-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    body.cols-3 .ward-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    body.cols-4 .ward-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    @media (min-width: 820px) {
+      body.cols-2 .ward-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+      body.cols-3 .ward-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+      body.cols-4 .ward-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+    }
 
+    /* 병동 카드 기본 (classic) */
     .ward-card {
-      background: var(--card); border: 1.5px solid #94a3b8; border-radius: 11px; padding: 7px 6px;
-      cursor: pointer; display: flex; flex-direction: column; gap: 5px; min-height: 106px;
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 11px; padding: 7px 6px;
+      cursor: pointer; display: flex; flex-direction: column; gap: 5px; min-height: 104px;
       box-shadow: 0 2px 4px rgba(15,23,42,0.06); transition: transform 0.08s, background-color 0.2s;
     }
     .ward-card:active { transform: scale(0.97); }
-    .ward-card.green-active { background: var(--green-bg); border: 2px solid var(--green-border); }
+    .ward-card.green-active { background: var(--green-bg); color: #14532d; border: 2px solid var(--green-border); }
     .ward-card.support-stopped { background: var(--stop-bg); color: #fff; border: 2px solid var(--stop-border); }
     .ward-card.closed { background: var(--closed-bg); color: var(--closed-text); border-color: #000; }
     .ward-card.inactive {
-      background: var(--inactive-bg); color: var(--inactive-text); border-color: #cbd5e1;
-      box-shadow: none; cursor: default; pointer-events: none; user-select: none;
+      background: var(--inactive-bg); color: var(--inactive-text); border-color: var(--border);
+      box-shadow: none; cursor: default; pointer-events: none; user-select: none; opacity: 0.85;
     }
 
     .ward-header { display: flex; align-items: center; justify-content: space-between; gap: 3px; }
-    .ward-name { font-size: 13.5px; font-weight: 900; line-height: 1.15; letter-spacing: -0.4px; word-break: keep-all; }
+    .ward-name { font-size: calc(13.5px * var(--fs-scale)); font-weight: 900; line-height: 1.15; letter-spacing: -0.4px; word-break: keep-all; }
     .ward-tag {
       font-size: 9.5px; font-weight: 800; padding: 2px 5px; border-radius: 999px;
-      flex-shrink: 0; max-width: 54px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      flex-shrink: 0; max-width: 52px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .ward-closed-tag { background: #374151; color: #fde047; }
     .ward-stop-tag { background: #7f1d1d; color: #fef08a; }
-    .ward-assign-tag { background: #e0e7ff; color: #1e40af; border: 1px solid #c7d2fe; }
+    .ward-assign-tag { background: var(--primary-soft); color: var(--primary-text); border: 1px solid var(--border); }
     .ward-card.green-active .ward-assign-tag { background: #fff; color: #15803d; border-color: #86efac; }
 
-    .count-box { border-radius: 7px; overflow: hidden; border: 1px solid #cbd5e1; }
-    .count-total-row { background: #dbeafe; color: #1e3a8a; padding: 3px 4px; display: flex; align-items: baseline; justify-content: center; gap: 3px; }
+    .count-box { border-radius: 7px; overflow: hidden; border: 1px solid var(--border); }
+    .count-total-row { background: var(--count-total-bg); color: var(--count-total-text); padding: 3px 4px; display: flex; align-items: baseline; justify-content: center; gap: 3px; }
     .count-total-lbl { font-size: 10px; font-weight: 800; }
-    .count-total-num { font-size: 16px; font-weight: 900; line-height: 1.1; }
-    .count-sub-row { display: grid; grid-template-columns: 1fr 1fr; background: #f8fafc; border-top: 1px solid #e2e8f0; font-size: 11px; font-weight: 800; text-align: center; }
-    .count-sub-cell { padding: 3px 2px; color: #334155; }
-    .count-sub-cell + .count-sub-cell { border-left: 1px solid #e2e8f0; }
+    .count-total-num { font-size: calc(16px * var(--fs-scale)); font-weight: 900; line-height: 1.1; }
+    .count-sub-row { display: grid; grid-template-columns: 1fr 1fr; background: var(--sub-surface); border-top: 1px solid var(--border); font-size: calc(11px * var(--fs-scale)); font-weight: 800; text-align: center; }
+    .count-sub-cell { padding: 3px 2px; color: var(--text); }
+    .count-sub-cell + .count-sub-cell { border-left: 1px solid var(--border); }
     .count-sub-cell.extra-on { background: #fef3c7; color: #b45309; }
 
     .ward-card.green-active .count-box { border-color: #86efac; }
     .ward-card.green-active .count-total-row { background: #bbf7d0; color: #14532d; }
     .ward-card.green-active .count-sub-row { background: #f0fdf4; border-top-color: #bbf7d0; }
+    .ward-card.green-active .count-sub-cell { color: #14532d; }
+    .ward-card.green-active .staff-chip { color: #14532d; }
     .ward-card.support-stopped .count-box { border-color: #fca5a5; }
     .ward-card.support-stopped .count-total-row { background: #991b1b; color: #fef08a; }
     .ward-card.support-stopped .count-sub-row { background: #b91c1c; border-top-color: #fca5a5; }
@@ -181,15 +266,44 @@
 
     .inactive-label {
       font-size: 11px; font-weight: 800; text-align: center; padding: 8px 4px;
-      border-radius: 7px; background: #cbd5e1; color: #64748b; margin: auto 0;
+      border-radius: 7px; background: rgba(148,163,184,0.22); color: var(--inactive-text); margin: auto 0;
       display: flex; flex-direction: column; gap: 3px;
     }
-    .inactive-caller { font-size: 10.5px; font-weight: 900; color: #334155; word-break: keep-all; }
-    .staff-list { display: flex; flex-wrap: wrap; gap: 3px 6px; margin-top: auto; padding-top: 2px; }
-    .staff-chip { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; line-height: 1.2; color: #0f172a; }
+    .inactive-caller { font-size: 10.5px; font-weight: 900; color: var(--text); opacity: 0.75; word-break: keep-all; }
+    .staff-list { display: flex; flex-wrap: wrap; gap: 3px 5px; margin-top: auto; padding-top: 2px; }
+    .staff-chip { display: inline-flex; align-items: center; gap: 3px; font-size: calc(11px * var(--fs-scale)); font-weight: 800; line-height: 1.2; color: var(--text); }
     .closed-by-text { font-size: 11px; color: #fde68a; font-weight: 800; margin-top: auto; line-height: 1.2; }
 
-    /* 하단 바 */
+    /* ===== 카드 스타일 4종 (classic / bar / compact / soft) ===== */
+    body.card-bar .ward-card { border-left-width: 5px; border-left-color: var(--primary); border-radius: 8px; }
+    body.card-bar .ward-card.green-active { border-left-color: #16a34a; }
+    body.card-bar .ward-card.support-stopped { border-left-color: #fde047; }
+    body.card-bar .ward-card.closed { border-left-color: #fde047; }
+    body.card-bar .ward-card.inactive { border-left-color: #94a3b8; }
+
+    body.card-compact .ward-card { padding: 5px 5px; gap: 3px; min-height: 80px; border-radius: 9px; }
+    body.card-compact .count-box { display: flex; align-items: center; justify-content: space-between; border: none; background: var(--count-total-bg); padding: 2px 5px; }
+    body.card-compact .ward-card.green-active .count-box { background: #bbf7d0; }
+    body.card-compact .ward-card.support-stopped .count-box { background: #991b1b; }
+    body.card-compact .ward-card.closed .count-box { background: #1f2937; }
+    body.card-compact .count-total-row { background: transparent !important; padding: 0; }
+    body.card-compact .count-total-lbl { display: none; }
+    body.card-compact .count-sub-row { display: flex; gap: 4px; background: transparent !important; border: none; font-size: calc(10px * var(--fs-scale)); }
+    body.card-compact .count-sub-cell { padding: 0; border: none !important; background: transparent !important; }
+    body.card-compact .ward-card.closed .count-sub-cell { color: #cbd5e1; }
+
+    body.card-soft .ward-card { border-radius: 16px; border-width: 1px; box-shadow: 0 4px 12px rgba(15,23,42,0.09); padding: 9px 8px; }
+    body.card-soft .count-box { border-radius: 10px; }
+
+    /* 4열 전용 미세 압축 */
+    body.cols-4 .ward-card { padding: 5px 4px; min-height: 86px; gap: 3px; }
+    body.cols-4 .ward-name { font-size: calc(12px * var(--fs-scale)); }
+    body.cols-4 .ward-tag { font-size: 8.5px; padding: 1px 4px; max-width: 40px; }
+    body.cols-4 .count-total-num { font-size: calc(14px * var(--fs-scale)); }
+    body.cols-4 .count-sub-row { font-size: calc(9.5px * var(--fs-scale)); }
+    body.cols-4 .staff-chip { font-size: calc(10px * var(--fs-scale)); }
+
+    /* 하단 컨트롤 바 */
     .bottom-action-bar {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
       background: rgba(15,23,42,0.94); backdrop-filter: blur(6px);
@@ -198,7 +312,7 @@
     }
     .bottom-action-inner { width: 100%; max-width: 1100px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; }
     .bottom-btn {
-      min-height: 48px; border: none; border-radius: 12px; font-size: 15px; font-weight: 900;
+      min-height: 46px; border: none; border-radius: 12px; font-size: 15px; font-weight: 900;
       color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
     }
     .bottom-btn:active:not(:disabled) { transform: scale(0.97); }
@@ -207,13 +321,10 @@
     .bottom-btn-withdraw:disabled { background: #64748b; opacity: 0.55; cursor: not-allowed; }
 
     /* 패널 & 병동지정 */
-    .panel { background: #fff; border-radius: 14px; padding: 12px; margin-bottom: 12px; border: 1px solid var(--border); }
+    .panel { background: var(--panel); border-radius: 14px; padding: 12px; margin-bottom: 12px; border: 1px solid var(--border); }
     .panel h2 { margin: 0 0 10px; font-size: 15px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 
-    /* 관리자 보안 잠금 박스 */
-    .secret-lock-panel {
-      background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 14px; padding: 14px; margin-bottom: 12px;
-    }
+    .secret-lock-panel { background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 14px; padding: 14px; margin-bottom: 12px; color: #78350f; }
     .secret-lock-title { font-size: 14.5px; font-weight: 900; color: #92400e; margin: 0 0 6px; display: flex; align-items: center; gap: 6px; }
     .secret-lock-desc { font-size: 12px; color: #78350f; margin: 0 0 10px; line-height: 1.45; }
     .secret-unlocked-bar {
@@ -227,17 +338,17 @@
       padding: 8px 10px; margin-bottom: 10px; font-size: 12px; font-weight: 800; color: #166534;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
     }
-    .feed-sync-bar.not-synced { background: #f8fafc; border-color: #cbd5e1; color: #475569; }
+    .feed-sync-bar.not-synced { background: var(--sub-surface); border-color: var(--border); color: var(--muted); }
 
     .assign-list { display: flex; flex-direction: column; gap: 8px; }
-    .assign-row { border: 1px solid #cbd5e1; border-radius: 11px; padding: 10px; background: #f8fafc; display: flex; flex-direction: column; gap: 8px; }
+    .assign-row { border: 1px solid var(--border); border-radius: 11px; padding: 10px; background: var(--sub-surface); display: flex; flex-direction: column; gap: 8px; }
     .assign-row-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .assign-user-info { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 15px; font-weight: 900; color: #0f172a; }
-    .ord-badge { background: #e2e8f0; color: #334155; font-size: 11px; font-weight: 900; padding: 2px 6px; border-radius: 6px; }
+    .assign-user-info { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 15px; font-weight: 900; color: var(--text); }
+    .ord-badge { background: var(--border); color: var(--text); font-size: 11px; font-weight: 900; padding: 2px 6px; border-radius: 6px; }
     .d-badge { background: #dbeafe; color: #1d4ed8; font-size: 11px; font-weight: 900; padding: 2px 6px; border-radius: 6px; }
     .sub-badge { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; font-size: 11px; font-weight: 900; padding: 2px 6px; border-radius: 6px; }
     .assign-total-badge { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; font-size: 12px; font-weight: 900; padding: 2px 8px; border-radius: 999px; }
-    .assign-total-badge.zero { background: #e2e8f0; color: #64748b; border-color: #cbd5e1; }
+    .assign-total-badge.zero { background: var(--border); color: var(--muted); border-color: var(--border); }
     .assign-row-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .assign-wards-wrap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 28px; }
     .assign-ward-chip {
@@ -245,24 +356,25 @@
       color: #14532d; font-size: 12.5px; font-weight: 800; padding: 4px 8px; border-radius: 8px;
     }
     .assign-ward-chip button { border: none; background: transparent; color: #15803d; font-weight: 900; font-size: 14px; line-height: 1; cursor: pointer; padding: 0 2px; }
-    .assign-empty-hint { font-size: 12px; color: #94a3b8; font-weight: 700; }
+    .assign-empty-hint { font-size: 12px; color: var(--muted); font-weight: 700; }
 
     /* AI 자동 인식 */
-    .ai-box { background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 12px; padding: 11px; margin-bottom: 12px; }
+    .ai-box { background: var(--primary-soft); border: 1.5px solid var(--primary); border-radius: 12px; padding: 11px; margin-bottom: 12px; }
     .ai-box-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-    .ai-box-title { font-size: 13.5px; font-weight: 900; color: #1e3a8a; }
-    .ai-target-toggle { display: inline-flex; background: #dbeafe; border-radius: 8px; padding: 2px; gap: 2px; }
-    .ai-target-toggle label { margin: 0; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 800; color: #1e40af; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
-    .ai-target-toggle input[type="radio"] { width: auto; margin: 0; accent-color: #2563eb; }
+    .ai-box-title { font-size: 13.5px; font-weight: 900; color: var(--primary-text); }
+    .ai-target-toggle { display: inline-flex; background: rgba(255,255,255,0.65); border-radius: 8px; padding: 2px; gap: 2px; }
+    body.theme-dark .ai-target-toggle { background: rgba(15,23,42,0.65); }
+    .ai-target-toggle label { margin: 0; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 800; color: var(--primary-text); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+    .ai-target-toggle input[type="radio"] { width: auto; margin: 0; accent-color: var(--primary); }
     .ai-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 6px; }
-    .ai-sub-hint { font-size: 11.5px; color: #334155; line-height: 1.45; margin: 0; }
-    .ai-filled { background: #fef9c3 !important; border-color: #eab308 !important; box-shadow: 0 0 0 2px rgba(234,179,8,0.25); }
+    .ai-sub-hint { font-size: 11.5px; color: var(--text); opacity: 0.85; line-height: 1.45; margin: 0; }
+    .ai-filled { background: #fef9c3 !important; color: #111827 !important; border-color: #eab308 !important; box-shadow: 0 0 0 2px rgba(234,179,8,0.25); }
 
     /* 표 */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border-bottom: 1px solid #e5e7eb; padding: 7px 4px; text-align: center; }
-    th { background: #f8fafc; font-weight: 800; white-space: nowrap; }
+    th, td { border-bottom: 1px solid var(--border); padding: 7px 4px; text-align: center; }
+    th { background: var(--sub-surface); font-weight: 800; white-space: nowrap; }
     .count-input-table { table-layout: fixed; }
     .count-input-table th:nth-child(1), .count-input-table td:nth-child(1) { width: 25%; }
     .count-input-table th:nth-child(2), .count-input-table td:nth-child(2) { width: 15%; }
@@ -271,7 +383,7 @@
     .count-input-table th:nth-child(5), .count-input-table td:nth-child(5) { width: 16%; }
     .count-input-table td input[type="number"] { width: 100%; max-width: 68px; padding: 7px 3px; text-align: center; font-size: 14px; font-weight: 800; border-radius: 8px; }
     .start-ward-chk { width: 22px; height: 22px; accent-color: #16a34a; cursor: pointer; vertical-align: middle; }
-    .ward-sub-status { display: block; font-size: 10px; font-weight: 700; margin-top: 2px; color: #64748b; }
+    .ward-sub-status { display: block; font-size: 10px; font-weight: 700; margin-top: 2px; color: var(--muted); }
 
     .row-flex { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
     .row-flex > div { flex: 1; min-width: 120px; }
@@ -281,12 +393,25 @@
     /* 모달 */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.58); display: flex; align-items: flex-end; justify-content: center; z-index: 100; padding: 12px; }
     @media (min-width: 600px) { .modal-backdrop { align-items: center; } }
-    .modal-box { width: 100%; max-width: 420px; max-height: 88vh; overflow-y: auto; background: #fff; border-radius: 16px; padding: 18px; box-shadow: 0 15px 35px rgba(0,0,0,0.25); }
+    .modal-box { width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; background: var(--panel); color: var(--text); border-radius: 16px; padding: 18px; box-shadow: 0 15px 35px rgba(0,0,0,0.28); border: 1px solid var(--border); }
     .modal-box.modal-wide { max-width: 780px; }
     .modal-title { font-size: 17px; font-weight: 900; margin: 0 0 4px; }
     .modal-sub { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; line-height: 1.4; }
     .modal-actions { display: flex; flex-direction: column; gap: 9px; }
     .modal-footer-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+
+    /* 개인 화면 설정 모달 전용 */
+    .pref-section { margin-bottom: 13px; }
+    .pref-label { font-size: 12.5px; font-weight: 900; color: var(--muted); margin-bottom: 6px; display: block; }
+    .pref-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .pref-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pref-opt {
+      border: 1.5px solid var(--border); background: var(--sub-surface); color: var(--text);
+      border-radius: 9px; padding: 8px 6px; font-size: 12px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 5px; text-align: center;
+    }
+    .pref-opt.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-text); box-shadow: 0 0 0 1px var(--primary); }
+    .theme-swatch { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.2); }
 
     .crop-stage { background: #0f172a; border-radius: 10px; padding: 6px; text-align: center; overflow: hidden; touch-action: none; }
     #cropCanvas { max-width: 100%; max-height: 55vh; display: block; margin: 0 auto; cursor: crosshair; touch-action: none; }
@@ -298,26 +423,26 @@
 
     .select-ward-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 10px; }
     .select-ward-item {
-      border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 9px 4px; background: #f8fafc;
-      text-align: center; font-size: 13px; font-weight: 800; color: #1e293b; cursor: pointer;
+      border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 4px; background: var(--sub-surface);
+      text-align: center; font-size: 13px; font-weight: 800; color: var(--text); cursor: pointer;
       display: flex; flex-direction: column; align-items: center; gap: 2px;
     }
     .select-ward-item.selected { background: #dcfce7; border-color: #16a34a; color: #14532d; }
-    .select-ward-cnt { font-size: 11px; font-weight: 700; color: #2563eb; }
+    .select-ward-cnt { font-size: 11px; font-weight: 700; color: var(--primary); }
     .select-ward-item.selected .select-ward-cnt { color: #15803d; }
 
     .caller-list { display: flex; flex-direction: column; gap: 8px; max-height: 48vh; overflow-y: auto; padding-right: 2px; }
-    .caller-row { display: flex; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; }
-    .caller-ward-label { min-width: 86px; font-size: 13px; font-weight: 900; color: #0f172a; line-height: 1.2; }
+    .caller-row { display: flex; align-items: center; gap: 8px; background: var(--sub-surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .caller-ward-label { min-width: 86px; font-size: 13px; font-weight: 900; color: var(--text); line-height: 1.2; }
     .caller-ward-sub { display: block; font-size: 10.5px; font-weight: 700; color: #dc2626; }
     .caller-input-wrap { flex: 1; display: flex; align-items: center; gap: 6px; }
-    .caller-input-wrap span { font-size: 12px; font-weight: 800; color: #475569; white-space: nowrap; }
+    .caller-input-wrap span { font-size: 12px; font-weight: 800; color: var(--muted); white-space: nowrap; }
     .caller-input-wrap input { padding: 7px 9px; font-size: 13.5px; border-radius: 8px; }
 
     .member-pick-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-    .member-pick-btn { border: 1.5px solid #bfdbfe; background: #eff6ff; color: #1e40af; font-size: 13.5px; font-weight: 800; padding: 9px 12px; border-radius: 10px; cursor: pointer; }
+    .member-pick-btn { border: 1.5px solid var(--primary); background: var(--primary-soft); color: var(--primary-text); font-size: 13.5px; font-weight: 800; padding: 9px 12px; border-radius: 10px; cursor: pointer; }
     .member-pick-btn:active { transform: scale(0.96); }
-    .hint-box { font-size: 12px; color: #4b5563; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; padding: 10px; margin-top: 12px; line-height: 1.5; }
+    .hint-box { font-size: 12px; color: var(--muted); background: var(--sub-surface); border: 1px dashed var(--border); border-radius: 10px; padding: 10px; margin-top: 12px; line-height: 1.5; }
   </style>
 </head>
 <body>
@@ -352,14 +477,15 @@
   <div id="appView" class="hidden">
     <header class="topbar">
       <div class="topbar-left">
-        <div class="topbar-title">채혈팀 실시간 현황 <span id="topDateLabel" style="font-weight:600;font-size:12px;color:#93c5fd;"></span></div>
+        <div class="topbar-title">채혈팀 실시간 현황 <span id="topDateLabel" style="font-weight:600;font-size:12px;opacity:0.85;"></span></div>
         <div class="topbar-sub">
           <span id="currentUserLabel"></span> · 갱신: <span id="lastSyncLabel">-</span>
         </div>
       </div>
       <div class="topbar-right">
-        <button id="installBtnTop" class="btn btn-success btn-xs hidden" onclick="triggerPwaInstall()">앱 설치</button>
-        <button class="btn btn-outline btn-sm" style="color:#fff;background:#334155;border-color:#475569;" onclick="handleLogout()">로그아웃</button>
+        <button id="installBtnTop" class="btn btn-success btn-xs hidden" onclick="triggerPwaInstall()">설치</button>
+        <button class="topbar-btn" onclick="openUiPrefModal()">⚙ 화면</button>
+        <button class="topbar-btn" onclick="handleLogout()">로그아웃</button>
       </div>
     </header>
 
@@ -420,7 +546,7 @@
             <span id="feedSyncText">명단 불러오기 기록: 미호출 (매일 새벽 03:00 자동 호출)</span>
           </div>
 
-          <p style="margin:0 0 10px;font-size:12px;color:#475569;line-height:1.45;">
+          <p style="margin:0 0 10px;font-size:12px;color:var(--muted);line-height:1.45;">
             * 매일 <b>새벽 03:00</b> 이후 첫 접속(또는 켜둔 화면) 시 채혈자 명단을 자동으로 불러와 출력합니다.<br/>
             * 변동이 있을 때는 <b>[명단 불러오기 (강제호출)]</b>을 누르세요. (기존 배정 병동은 유지됩니다)
           </p>
@@ -455,8 +581,8 @@
             </p>
           </div>
 
-          <p style="margin:0 0 10px;font-size:12px;color:#475569;line-height:1.45;">
-            * <b>시작병동</b> 체크 시 <b>연두색</b>, 미체크(1명 이상)는 <b>흰색</b>, 공란 또는 <b>총원 0</b>은 <b>회색(클릭 불가)</b>으로 표시됩니다.<br/>
+          <p style="margin:0 0 10px;font-size:12px;color:var(--muted);line-height:1.45;">
+            * <b>시작병동</b> 체크 시 <b>연두색</b>, 미체크(1명 이상)는 <b>기본색</b>, 공란 또는 <b>총원 0</b>은 <b>회색(클릭 불가)</b>으로 표시됩니다.<br/>
             * <b>초기화</b>는 선택한 날짜의 건수·시작병동·통화자 기록을 모두 비우고 즉시 저장합니다.
           </p>
           <div class="row-flex" style="margin-bottom:10px;">
@@ -490,7 +616,6 @@
 
       <!-- [탭 4] 관리자 설정 -->
       <section id="tabAdmin" class="hidden">
-        <!-- [신규] API 및 Supabase 설정 비밀번호 잠금 영역 -->
         <div id="adminSecretLockBox" class="secret-lock-panel">
           <div class="secret-lock-title">🔒 API · Supabase 연동 설정 (잠김)</div>
           <p class="secret-lock-desc">
@@ -498,25 +623,20 @@
             확인하거나 수정하려면 <b>현재 로그인한 관리자 본인의 비밀번호</b>를 다시 입력하세요.
           </p>
           <div class="row-flex">
-            <div>
-              <input type="password" id="adminUnlockPwInput" placeholder="본인 비밀번호 입력" autocomplete="off" />
-            </div>
-            <div style="flex:0 0 auto;">
-              <button type="button" class="btn btn-warning btn-sm" onclick="unlockAdminSecrets()">잠금 해제</button>
-            </div>
+            <div><input type="password" id="adminUnlockPwInput" placeholder="본인 비밀번호 입력" autocomplete="off" /></div>
+            <div style="flex:0 0 auto;"><button type="button" class="btn btn-warning btn-sm" onclick="unlockAdminSecrets()">잠금 해제</button></div>
           </div>
         </div>
 
-        <!-- 잠금 해제 시에만 표시되는 영역 -->
         <div id="adminSecretContent" class="hidden">
           <div class="secret-unlocked-bar">
-            <span>🔓 API · Supabase 설정이 열려 있습니다. (수정 후 잠그기를 권장합니다)</span>
+            <span>🔓 API · Supabase 설정이 열려 있습니다.</span>
             <button type="button" class="btn btn-dark btn-xs" onclick="lockAdminSecrets()">다시 잠그기</button>
           </div>
 
           <div class="panel">
             <h2>Supabase 병동채혈 명단 연동 설정 (매일 03:00 자동 호출)</h2>
-            <p style="margin:0 0 10px;font-size:12px;color:#475569;line-height:1.45;">
+            <p style="margin:0 0 10px;font-size:12px;color:var(--muted);line-height:1.45;">
               * 외부 Supabase 서버의 <code>blood_feed</code> RPC에서 당일 채혈자 명단을 불러옵니다.
             </p>
             <div class="form-group">
@@ -552,7 +672,6 @@
           </div>
         </div>
 
-        <!-- 병동 관리 -->
         <div class="panel">
           <h2>병동 관리 및 표시 순서 변경</h2>
           <div class="row-flex" style="margin-bottom:12px;">
@@ -567,7 +686,6 @@
           </div>
         </div>
 
-        <!-- 근무자 관리 -->
         <div class="panel">
           <h2>
             <span>근무자 계정 및 권한 관리 (20명 이상 가능)</span>
@@ -583,7 +701,7 @@
             <label><input type="checkbox" id="newPermWithdraw" /> 철수 버튼 권한</label>
             <label><input type="checkbox" id="newPermD" /> D (기본출력)</label>
           </div>
-          <button class="btn btn-outline btn-sm" style="border-color:#2563eb;color:#2563eb;" onclick="addUser()">+ 근무자 추가</button>
+          <button class="btn btn-outline btn-sm" style="border-color:var(--primary);color:var(--primary);" onclick="addUser()">+ 근무자 추가</button>
 
           <div class="table-wrap" style="margin-top:14px;">
             <table>
@@ -603,6 +721,77 @@
       <div class="bottom-action-inner">
         <button id="refreshBtnBottom" class="bottom-btn bottom-btn-refresh" onclick="manualRefresh()">↻ 새로고침</button>
         <button id="withdrawBtn" class="bottom-btn bottom-btn-withdraw" onclick="handleWithdrawClick()">철수</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- [모달 0] 개인 화면 설정 (6종) -->
+  <div id="uiPrefModal" class="modal-backdrop hidden" onclick="closeBackdrop(event, 'uiPrefModal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 class="modal-title">⚙ 개인 화면 설정</h3>
+      <p class="modal-sub">선택한 설정은 <b>내 기기(스마트폰/PC)에만</b> 저장되며 다른 팀원 화면에는 영향을 주지 않습니다.</p>
+
+      <div class="pref-section">
+        <span class="pref-label">1. 컬러 테마 (7종)</span>
+        <div class="pref-grid" id="prefThemeGrid">
+          <button type="button" class="pref-opt" data-val="default" onclick="setUiPref('theme','default')"><i class="theme-swatch" style="background:#2563eb;"></i>기본 블루</button>
+          <button type="button" class="pref-opt" data-val="crimson" onclick="setUiPref('theme','crimson')"><i class="theme-swatch" style="background:#8c1d32;"></i>크림슨</button>
+          <button type="button" class="pref-opt" data-val="clinical" onclick="setUiPref('theme','clinical')"><i class="theme-swatch" style="background:#ffffff;"></i>클린 화이트</button>
+          <button type="button" class="pref-opt" data-val="teal" onclick="setUiPref('theme','teal')"><i class="theme-swatch" style="background:#0d9488;"></i>에메랄드</button>
+          <button type="button" class="pref-opt" data-val="slate" onclick="setUiPref('theme','slate')"><i class="theme-swatch" style="background:#334155;"></i>슬레이트</button>
+          <button type="button" class="pref-opt" data-val="warm" onclick="setUiPref('theme','warm')"><i class="theme-swatch" style="background:#d97706;"></i>웜 아이보리</button>
+          <button type="button" class="pref-opt" data-val="dark" onclick="setUiPref('theme','dark')"><i class="theme-swatch" style="background:#0f172a;"></i>다크모드</button>
+        </div>
+      </div>
+
+      <div class="pref-section">
+        <span class="pref-label">2. 카드 스타일 (4종)</span>
+        <div class="pref-grid cols-2" id="prefCardGrid">
+          <button type="button" class="pref-opt" data-val="classic" onclick="setUiPref('card','classic')">기본 2단 박스</button>
+          <button type="button" class="pref-opt" data-val="bar" onclick="setUiPref('card','bar')">좌측 컬러바형</button>
+          <button type="button" class="pref-opt" data-val="compact" onclick="setUiPref('card','compact')">초압축 배지형</button>
+          <button type="button" class="pref-opt" data-val="soft" onclick="setUiPref('card','soft')">소프트 라운드형</button>
+        </div>
+      </div>
+
+      <div class="pref-section">
+        <span class="pref-label">3. 병동 카드 열 수</span>
+        <div class="pref-grid" id="prefColsGrid">
+          <button type="button" class="pref-opt" data-val="2" onclick="setUiPref('cols','2')">2열 (크게)</button>
+          <button type="button" class="pref-opt" data-val="3" onclick="setUiPref('cols','3')">3열 (기본)</button>
+          <button type="button" class="pref-opt" data-val="4" onclick="setUiPref('cols','4')">4열 (한눈에)</button>
+        </div>
+      </div>
+
+      <div class="pref-section">
+        <span class="pref-label">4. 메뉴 탭 위치</span>
+        <div class="pref-grid cols-2" id="prefTabGrid">
+          <button type="button" class="pref-opt" data-val="top" onclick="setUiPref('tabPos','top')">상단 탭 (기본)</button>
+          <button type="button" class="pref-opt" data-val="bottom" onclick="setUiPref('tabPos','bottom')">하단 탭 (한손 조작)</button>
+        </div>
+      </div>
+
+      <div class="pref-section">
+        <span class="pref-label">5. 미완료 대시보드 형태</span>
+        <div class="pref-grid" id="prefDashGrid">
+          <button type="button" class="pref-opt" data-val="full" onclick="setUiPref('dash','full')">전체 표시</button>
+          <button type="button" class="pref-opt" data-val="compact" onclick="setUiPref('dash','compact')">한 줄 요약</button>
+          <button type="button" class="pref-opt" data-val="hidden" onclick="setUiPref('dash','hidden')">숨김</button>
+        </div>
+      </div>
+
+      <div class="pref-section">
+        <span class="pref-label">6. 글자 크기</span>
+        <div class="pref-grid" id="prefFontGrid">
+          <button type="button" class="pref-opt" data-val="sm" onclick="setUiPref('font','sm')">작게</button>
+          <button type="button" class="pref-opt" data-val="md" onclick="setUiPref('font','md')">보통</button>
+          <button type="button" class="pref-opt" data-val="lg" onclick="setUiPref('font','lg')">크게</button>
+        </div>
+      </div>
+
+      <div class="modal-footer-row">
+        <button type="button" class="btn btn-outline" onclick="resetUiPrefs()">기본값 복원</button>
+        <button type="button" class="btn btn-primary" onclick="hideModal('uiPrefModal')">닫기</button>
       </div>
     </div>
   </div>
@@ -683,7 +872,78 @@
 
   <script>
     /********************************************************************
-     * [신규] PWA 서비스 워커 등록 및 앱 설치 버튼 제어
+     * [신규] 개인 화면 설정 (localStorage 기기별 독립 저장)
+     ********************************************************************/
+    const UI_PREF_KEY = "phlebotomy_ui_prefs_v1";
+    const DEFAULT_UI_PREFS = { theme: "default", card: "classic", cols: "3", tabPos: "top", dash: "full", font: "md" };
+    const THEME_META_COLORS = {
+      default: "#0f172a", crimson: "#7b0d1e", clinical: "#ffffff",
+      teal: "#115e59", slate: "#1e293b", warm: "#451a03", dark: "#020617"
+    };
+    let uiPrefs = { ...DEFAULT_UI_PREFS };
+
+    function loadUiPrefs() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(UI_PREF_KEY) || "null");
+        if (saved && typeof saved === "object") uiPrefs = { ...DEFAULT_UI_PREFS, ...saved };
+      } catch (e) { uiPrefs = { ...DEFAULT_UI_PREFS }; }
+      applyUiPrefs();
+    }
+
+    function applyUiPrefs() {
+      const b = document.body;
+      const keepWithdraw = b.classList.contains("withdraw-active");
+      b.className = "";
+      if (uiPrefs.theme !== "default") b.classList.add("theme-" + uiPrefs.theme);
+      b.classList.add("card-" + uiPrefs.card);
+      b.classList.add("cols-" + uiPrefs.cols);
+      b.classList.add("tab-" + uiPrefs.tabPos);
+      b.classList.add("dash-" + uiPrefs.dash);
+      b.classList.add("fs-" + uiPrefs.font);
+      if (keepWithdraw) b.classList.add("withdraw-active");
+
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", THEME_META_COLORS[uiPrefs.theme] || "#0f172a");
+      syncUiPrefModalButtons();
+    }
+
+    function syncUiPrefModalButtons() {
+      const map = [
+        ["prefThemeGrid", uiPrefs.theme],
+        ["prefCardGrid", uiPrefs.card],
+        ["prefColsGrid", uiPrefs.cols],
+        ["prefTabGrid", uiPrefs.tabPos],
+        ["prefDashGrid", uiPrefs.dash],
+        ["prefFontGrid", uiPrefs.font]
+      ];
+      map.forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.querySelectorAll(".pref-opt").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.val === String(val));
+        });
+      });
+    }
+
+    function setUiPref(key, val) {
+      uiPrefs[key] = String(val);
+      localStorage.setItem(UI_PREF_KEY, JSON.stringify(uiPrefs));
+      applyUiPrefs();
+    }
+
+    function resetUiPrefs() {
+      uiPrefs = { ...DEFAULT_UI_PREFS };
+      localStorage.setItem(UI_PREF_KEY, JSON.stringify(uiPrefs));
+      applyUiPrefs();
+    }
+
+    function openUiPrefModal() {
+      syncUiPrefModalButtons();
+      document.getElementById("uiPrefModal").classList.remove("hidden");
+    }
+
+    /********************************************************************
+     * PWA 서비스 워커 등록 및 앱 설치 버튼 제어
      ********************************************************************/
     let deferredInstallPrompt = null;
 
@@ -692,20 +952,17 @@
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
-
     window.addEventListener("beforeinstallprompt", e => {
       e.preventDefault();
       deferredInstallPrompt = e;
       document.getElementById("installBtnLogin")?.classList.remove("hidden");
       document.getElementById("installBtnTop")?.classList.remove("hidden");
     });
-
     window.addEventListener("appinstalled", () => {
       deferredInstallPrompt = null;
       document.getElementById("installBtnLogin")?.classList.add("hidden");
       document.getElementById("installBtnTop")?.classList.add("hidden");
     });
-
     async function triggerPwaInstall() {
       if (!deferredInstallPrompt) return;
       deferredInstallPrompt.prompt();
@@ -724,12 +981,11 @@
     const GREEN_DELAY_MS = 1 * 60 * 1000;
     const AUTO_REFRESH_MS = 15 * 1000;
     const RETENTION_DAYS = 730;
-    const AUTO_FEED_HOUR = 3; // 매일 새벽 03:00 자동 호출
+    const AUTO_FEED_HOUR = 3;
 
     const LOCAL_DB_KEY = "phlebotomy_firestore_local_v2";
     const SESSION_USER_KEY = "phlebotomy_session_user_id";
 
-    // 전역 상태
     let configData = {
       wards: [], users: [], geminiApiKey: "",
       supabaseUrl: "", supabaseAnonKey: "", supabaseFeedKey: ""
@@ -744,19 +1000,11 @@
     let pendingSavePayload = null;
     let refreshTimer = null;
     let refreshTickCount = 0;
-
-    // 관리자 보안 설정 잠금 상태
     let adminSecretsUnlocked = false;
-
-    // Supabase 자동 호출 중복 방지
     let isSyncingFeed = false;
     let lastAutoFeedAttemptAt = 0;
 
-    // 크롭 상태
-    let cropSourceImg = null;
-    let cropRect = null;
-    let cropDragging = false;
-    let cropStartPt = null;
+    let cropSourceImg = null, cropRect = null, cropDragging = false, cropStartPt = null;
 
     function getTodayStr() {
       const d = new Date();
@@ -793,14 +1041,10 @@
 
     function isWardBlank(cnt) {
       if (!cnt) return true;
-      const rBlank = cnt.regular === "" || cnt.regular === null || cnt.regular === undefined;
-      const eBlank = cnt.extra === "" || cnt.extra === null || cnt.extra === undefined;
-      return rBlank && eBlank;
+      return (cnt.regular === "" || cnt.regular === null || cnt.regular === undefined)
+          && (cnt.extra === "" || cnt.extra === null || cnt.extra === undefined);
     }
-    function getWardTotal(cnt) {
-      if (isWardBlank(cnt)) return 0;
-      return (Number(cnt.regular) || 0) + (Number(cnt.extra) || 0);
-    }
+    function getWardTotal(cnt) { return isWardBlank(cnt) ? 0 : (Number(cnt.regular) || 0) + (Number(cnt.extra) || 0); }
     function isWardInactive(cnt) { return isWardBlank(cnt) || getWardTotal(cnt) === 0; }
     function isWardGreenEffective(wardId, record) {
       if (!record) return false;
@@ -808,30 +1052,25 @@
       const g = record.wardGreen && record.wardGreen[wardId];
       if (!g) return false;
       if (g.mode === "active") return true;
-      if (g.mode === "pending" && g.at && (Date.now() - g.at >= GREEN_DELAY_MS)) return true;
-      return false;
+      return g.mode === "pending" && g.at && (Date.now() - g.at >= GREEN_DELAY_MS);
     }
 
     function getEffectiveAssignments() {
       const raw = todayRecord.assignments;
       const validUserIds = new Set(configData.users.map(u => u.id));
-
       if (!raw || !raw.initialized) {
-        const dMembers = configData.users.filter(u => Boolean(u.isD)).map(u => u.id);
         return {
-          initialized: false, memberIds: dMembers, memberMeta: {}, wardsByUser: {},
+          initialized: false, memberIds: configData.users.filter(u => Boolean(u.isD)).map(u => u.id),
+          memberMeta: {}, wardsByUser: {},
           syncedDate: raw?.syncedDate || "", syncedAt: raw?.syncedAt || 0,
           syncedTimeStr: raw?.syncedTimeStr || "", syncedType: raw?.syncedType || "",
           syncedCount: raw?.syncedCount ?? null, syncedAfterTarget: Boolean(raw?.syncedAfterTarget)
         };
       }
-
       const memberMeta = raw.memberMeta || {};
       const memberIds = (raw.memberIds || []).filter(id => validUserIds.has(id) || Boolean(memberMeta[id]));
       const wardsByUser = {};
-      memberIds.forEach(uid => {
-        wardsByUser[uid] = Array.isArray(raw.wardsByUser?.[uid]) ? [...raw.wardsByUser[uid]] : [];
-      });
+      memberIds.forEach(uid => { wardsByUser[uid] = Array.isArray(raw.wardsByUser?.[uid]) ? [...raw.wardsByUser[uid]] : []; });
       return {
         initialized: true, memberIds, memberMeta, wardsByUser,
         syncedDate: raw.syncedDate || "", syncedAt: raw.syncedAt || 0,
@@ -897,11 +1136,7 @@
 
     function readLocalAll() {
       const raw = localStorage.getItem(LOCAL_DB_KEY);
-      if (!raw) {
-        const init = { config: getDefaultConfig(), daily: {} };
-        localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(init));
-        return init;
-      }
+      if (!raw) { const init = { config: getDefaultConfig(), daily: {} }; localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(init)); return init; }
       return JSON.parse(raw);
     }
     function writeLocalAll(db) { localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(db)); }
@@ -978,10 +1213,7 @@
         const res = await fetch(url);
         if (!res.ok) break;
         const data = await res.json();
-        (data.documents || []).forEach(doc => {
-          const dateStr = doc.name.split("/").pop();
-          result[dateStr] = parseFirestoreDailyDoc(doc);
-        });
+        (data.documents || []).forEach(doc => { result[doc.name.split("/").pop()] = parseFirestoreDailyDoc(doc); });
         if (!data.nextPageToken) break;
         pageToken = data.nextPageToken;
       }
@@ -989,8 +1221,7 @@
     }
 
     function pruneOldLocalRecords(dailyObj) {
-      const cutoff = new Date();
-      cutoff.setDate(cutoff.getDate() - RETENTION_DAYS);
+      const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - RETENTION_DAYS);
       const cutoffStr = cutoff.toISOString().slice(0, 10);
       Object.keys(dailyObj).forEach(k => { if (k < cutoffStr) delete dailyObj[k]; });
     }
@@ -999,17 +1230,12 @@
      * Supabase 병동채혈 명단 연동 (03:00 자동 호출 + 강제호출)
      ********************************************************************/
     function isSupabaseConfigured() {
-      return Boolean(
-        configData.supabaseUrl && configData.supabaseUrl.trim() &&
-        configData.supabaseAnonKey && configData.supabaseAnonKey.trim() &&
-        configData.supabaseFeedKey && configData.supabaseFeedKey.trim()
-      );
+      return Boolean(configData.supabaseUrl?.trim() && configData.supabaseAnonKey?.trim() && configData.supabaseFeedKey?.trim());
     }
 
     async function checkAndAutoFetchBloodFeed() {
       if (isSyncingFeed || !isSupabaseConfigured()) return;
-      const now = new Date();
-      if (now.getHours() < AUTO_FEED_HOUR) return;
+      if (new Date().getHours() < AUTO_FEED_HOUR) return;
       const today = getTodayStr();
       const assign = todayRecord.assignments;
       if (assign && assign.syncedDate === today && assign.syncedAfterTarget) return;
@@ -1024,15 +1250,12 @@
         if (isManual) alert("Supabase 연동 설정이 비어 있습니다.\n[관리자] 탭에서 비밀번호로 잠금 해제 후 설정을 저장해 주세요.");
         return;
       }
-
       isSyncingFeed = true;
       const overlay = document.getElementById("aiLoadingOverlay");
-      const loadingText = document.getElementById("aiLoadingText");
       if (isManual) {
-        loadingText.textContent = "외부 서버에서 당일 채혈자 명단을 불러오는 중...";
+        document.getElementById("aiLoadingText").textContent = "외부 서버에서 당일 채혈자 명단을 불러오는 중...";
         overlay.classList.remove("hidden");
       }
-
       try {
         const today = getTodayStr();
         const baseUrl = configData.supabaseUrl.trim().replace(/\/+$/, "");
@@ -1041,14 +1264,9 @@
 
         const res = await fetch(`${baseUrl}/rest/v1/rpc/blood_feed`, {
           method: "POST",
-          headers: {
-            "apikey": anonKey,
-            "Authorization": `Bearer ${anonKey}`,
-            "Content-Type": "application/json"
-          },
+          headers: { "apikey": anonKey, "Authorization": `Bearer ${anonKey}`, "Content-Type": "application/json" },
           body: JSON.stringify({ p_key: feedKey, p_date: today })
         });
-
         if (!res.ok) throw new Error(`HTTP ${res.status} ${(await res.text().catch(() => "")).slice(0, 120)}`);
 
         const list = await res.json();
@@ -1056,10 +1274,9 @@
 
         const sorted = [...list].sort((a, b) => (Number(a.ord) || 999) - (Number(b.ord) || 999));
         const prevAssign = getEffectiveAssignments();
-        const now = new Date();
         const syncedTimeStr = getDateTimeStr();
         const syncedType = isManual ? "강제호출" : "자동(03:00)";
-        const syncedAfterTarget = now.getHours() >= AUTO_FEED_HOUR;
+        const syncedAfterTarget = new Date().getHours() >= AUTO_FEED_HOUR;
 
         const newMemberIds = [], newMemberMeta = {}, newWardsByUser = {}, seenIds = new Set();
         sorted.forEach(item => {
@@ -1069,7 +1286,6 @@
           const uid = matchedUser ? matchedUser.id : ("ext_" + rawName);
           if (seenIds.has(uid)) return;
           seenIds.add(uid);
-
           newMemberIds.push(uid);
           newMemberMeta[uid] = { name: rawName, substitute: Boolean(item.substitute), ord: item.ord ?? null, external: !matchedUser };
           newWardsByUser[uid] = Array.isArray(prevAssign.wardsByUser[uid]) ? [...prevAssign.wardsByUser[uid]] : [];
@@ -1112,6 +1328,7 @@
     function hideModal(modalId) { document.getElementById(modalId).classList.add("hidden"); }
 
     async function initApp() {
+      loadUiPrefs();
       document.getElementById("modeBadge").textContent = isFirestoreMode()
         ? "실시간 서버 모드 (Firestore 연결됨)"
         : "로컬 테스트 모드 (같은 PC 멀티탭 테스트 가능)";
@@ -1126,8 +1343,7 @@
     async function handleLogin() {
       const id = document.getElementById("loginId").value.trim();
       const pw = document.getElementById("loginPw").value.trim();
-      try { configData = await dbGetConfig(); }
-      catch (e) { alert("서버 연결에 실패했습니다."); return; }
+      try { configData = await dbGetConfig(); } catch (e) { alert("서버 연결에 실패했습니다."); return; }
       const user = configData.users.find(u => u.id === id && u.pw === pw);
       if (!user) { alert("아이디 또는 비밀번호가 올바르지 않습니다."); return; }
       currentUser = user;
@@ -1178,14 +1394,11 @@
       document.getElementById("tabBtnAssign").classList.remove("hidden");
       document.getElementById("tabBtnInput").classList.remove("hidden");
       document.getElementById("tabBtnAdmin").classList.toggle("hidden", !currentUser.isAdmin);
-
       document.getElementById("withdrawBtn").disabled = !(currentUser.canWithdraw || currentUser.isAdmin);
     }
 
     function switchTab(tab) {
-      if (activeTab === "admin" && tab !== "admin") {
-        lockAdminSecrets(); // 관리자 탭 이탈 시 자동 재잠금
-      }
+      if (activeTab === "admin" && tab !== "admin") lockAdminSecrets();
       activeTab = tab;
       ["status", "assign", "input", "admin"].forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
@@ -1196,10 +1409,7 @@
 
       if (tab === "status" || tab === "assign") refreshData(true);
       if (tab === "input") loadInputDateRecord();
-      if (tab === "admin") {
-        lockAdminSecrets();
-        renderAdminTables();
-      }
+      if (tab === "admin") { lockAdminSecrets(); renderAdminTables(); }
     }
 
     async function manualRefresh() {
@@ -1227,9 +1437,7 @@
      ********************************************************************/
     function getEffectiveStatus(staffEntry) {
       if (!staffEntry) return null;
-      if (staffEntry.status === "moving" && staffEntry.movedAt) {
-        if (Date.now() - staffEntry.movedAt >= MOVE_AUTO_MS) return "working";
-      }
+      if (staffEntry.status === "moving" && staffEntry.movedAt && (Date.now() - staffEntry.movedAt >= MOVE_AUTO_MS)) return "working";
       return staffEntry.status;
     }
 
@@ -1238,9 +1446,7 @@
       const dashBox = document.getElementById("dashboardBox");
       const dashChips = document.getElementById("dashboardChips");
       const dashPill = document.getElementById("dashboardRemainingPill");
-
-      grid.innerHTML = "";
-      dashChips.innerHTML = "";
+      grid.innerHTML = ""; dashChips.innerHTML = "";
 
       const wd = todayRecord.withdrawal || { active: false };
       const isWithdraw = Boolean(wd.active);
@@ -1251,10 +1457,8 @@
         document.getElementById("releaseWithdrawBtn").classList.toggle("hidden", !(currentUser.canWithdraw || currentUser.isAdmin));
       }
 
-      const staffObj = todayRecord.staff || {};
-      const countsObj = todayRecord.counts || {};
-      const closedObj = todayRecord.closed || {};
-      const stoppedObj = todayRecord.supportStopped || {};
+      const staffObj = todayRecord.staff || {}, countsObj = todayRecord.counts || {};
+      const closedObj = todayRecord.closed || {}, stoppedObj = todayRecord.supportStopped || {};
       const callersObj = todayRecord.callers || {};
 
       const assign = getEffectiveAssignments();
@@ -1270,10 +1474,9 @@
 
       configData.wards.forEach(ward => {
         const cnt = countsObj[ward.id];
-        const inactive = isWardInactive(cnt);
         const card = document.createElement("div");
 
-        if (inactive) {
+        if (isWardInactive(cnt)) {
           const callerName = callersObj[ward.id] || "";
           card.className = "ward-card inactive";
           card.innerHTML = `
@@ -1288,21 +1491,15 @@
         }
 
         activeWardTotal++;
-        const cInfo = closedObj[ward.id];
-        const isClosed = Boolean(cInfo && cInfo.isClosed);
-        const sInfo = stoppedObj[ward.id];
-        const isStopped = Boolean(sInfo && sInfo.stopped);
+        const cInfo = closedObj[ward.id], isClosed = Boolean(cInfo && cInfo.isClosed);
+        const sInfo = stoppedObj[ward.id], isStopped = Boolean(sInfo && sInfo.stopped);
         const isGreen = isWardGreenEffective(ward.id, todayRecord);
 
-        const reg = Number(cnt.regular) || 0;
-        const ext = Number(cnt.extra) || 0;
-        const total = reg + ext;
-
+        const reg = Number(cnt.regular) || 0, ext = Number(cnt.extra) || 0, total = reg + ext;
         if (isClosed) closedCount++;
         else unclosedWards.push({ id: ward.id, name: ward.name, total, isStopped });
 
         const members = Object.values(staffObj).filter(s => s && s.wardId === ward.id);
-
         let cardClass = "ward-card";
         if (isClosed) cardClass += " closed";
         else if (isStopped) cardClass += " support-stopped";
@@ -1316,7 +1513,7 @@
         else if (isStopped) tagHtml = `<span class="ward-tag ward-stop-tag">중지</span>`;
         else if (assignedNameByWard[ward.id]) tagHtml = `<span class="ward-tag ward-assign-tag">${escapeHtml(assignedNameByWard[ward.id])}</span>`;
 
-        let membersHtml = isClosed
+        const membersHtml = isClosed
           ? `<div class="closed-by-text">마감: ${escapeHtml(cInfo.by || "-")}</div>`
           : `<div class="staff-list">` + members.map(m => {
               const dotClass = getEffectiveStatus(m) === "moving" ? "dot-yellow" : "dot-blue";
@@ -1343,7 +1540,7 @@
 
       if (activeWardTotal === 0) {
         dashBox.classList.remove("all-done");
-        dashChips.innerHTML = `<span style="font-size:12px;color:#64748b;font-weight:700;">오늘 입력된 채혈 병동이 없습니다. (병동/건수 탭에서 입력해 주세요)</span>`;
+        dashChips.innerHTML = `<span style="font-size:12px;color:var(--muted);font-weight:700;">오늘 입력된 채혈 병동이 없습니다. (병동/건수 탭에서 입력해 주세요)</span>`;
       } else if (unclosedWards.length === 0) {
         dashBox.classList.add("all-done");
         dashChips.innerHTML = `<span class="dash-empty-text">✓ 전체 병동 채혈 완료</span>`;
@@ -1384,12 +1581,7 @@
       }
 
       if (assign.memberIds.length === 0) {
-        container.innerHTML = `
-          <div style="text-align:center;padding:24px 10px;color:#64748b;font-size:13px;font-weight:700;">
-            출력된 채혈자가 없습니다.<br/>
-            상단 <b>[명단 불러오기 (강제호출)]</b> 또는 <b>[+ 인원추가]</b>를 눌러주세요.
-          </div>
-        `;
+        container.innerHTML = `<div style="text-align:center;padding:24px 10px;color:var(--muted);font-size:13px;font-weight:700;">출력된 채혈자가 없습니다.<br/>상단 <b>[명단 불러오기 (강제호출)]</b> 또는 <b>[+ 인원추가]</b>를 눌러주세요.</div>`;
         return;
       }
 
@@ -1402,15 +1594,10 @@
 
         const row = document.createElement("div");
         row.className = "assign-row";
-
         const chipsHtml = myWardIds.length > 0
           ? myWardIds.map(wid => {
-              const w = wardMap.get(wid);
-              const tot = getWardTotal(countsObj[wid]);
-              return `<span class="assign-ward-chip">
-                ${escapeHtml(w.name)}${tot > 0 ? ` (${tot})` : ""}
-                <button type="button" title="배정 해제" onclick="removeSingleAssignedWard('${escapeJsAttr(uid)}','${wid}')">×</button>
-              </span>`;
+              const w = wardMap.get(wid), tot = getWardTotal(countsObj[wid]);
+              return `<span class="assign-ward-chip">${escapeHtml(w.name)}${tot > 0 ? ` (${tot})` : ""}<button type="button" title="배정 해제" onclick="removeSingleAssignedWard('${escapeJsAttr(uid)}','${wid}')">×</button></span>`;
             }).join("")
           : `<span class="assign-empty-hint">배정된 병동 없음</span>`;
 
@@ -1439,8 +1626,7 @@
       const assign = getEffectiveAssignments();
       const clearedMap = {};
       assign.memberIds.forEach(uid => { clearedMap[uid] = []; });
-      assign.wardsByUser = clearedMap;
-      assign.initialized = true;
+      assign.wardsByUser = clearedMap; assign.initialized = true;
       await dbPatchDailyPath(getTodayStr(), "assignments", assign);
       await refreshData(false);
     }
@@ -1452,7 +1638,7 @@
       const wrap = document.getElementById("addMemberList");
       wrap.innerHTML = "";
       if (candidates.length === 0) {
-        wrap.innerHTML = `<span style="font-size:13px;color:#64748b;font-weight:700;">추가할 수 있는 근무자가 없습니다.</span>`;
+        wrap.innerHTML = `<span style="font-size:13px;color:var(--muted);font-weight:700;">추가할 수 있는 근무자가 없습니다.</span>`;
       } else {
         candidates.forEach(u => {
           const btn = document.createElement("button");
@@ -1470,14 +1656,13 @@
       if (!assign.memberIds.includes(userId)) assign.memberIds.push(userId);
       assign.initialized = true;
       await dbPatchDailyPath(getTodayStr(), "assignments", assign);
-      hideModal("addMemberModal");
-      await refreshData(false);
+      hideModal("addMemberModal"); await refreshData(false);
     }
 
     async function removeMemberFromToday(userId) {
       const assign = getEffectiveAssignments();
       const name = getMemberDisplayName(userId, assign.memberMeta);
-      if (!confirm(`[${name}]님을 오늘 병동지정 명단에서 삭제하시겠습니까?\n(배정된 병동도 함께 해제됩니다)`)) return;
+      if (!confirm(`[${name}]님을 오늘 병동지정 명단에서 삭제하시겠습니까?`)) return;
       assign.memberIds = assign.memberIds.filter(id => id !== userId);
       delete assign.wardsByUser[userId];
       if (assign.memberMeta) delete assign.memberMeta[userId];
@@ -1497,23 +1682,20 @@
     function openWardSelectModal(userId) {
       assignTargetUserId = userId;
       const assign = getEffectiveAssignments();
-      const displayName = getMemberDisplayName(userId, assign.memberMeta);
       const countsObj = todayRecord.counts || {};
-
       const takenByOthers = new Set();
       Object.keys(assign.wardsByUser).forEach(uid => {
         if (uid !== userId) (assign.wardsByUser[uid] || []).forEach(wid => takenByOthers.add(wid));
       });
       tempSelectedWardIds = new Set(assign.wardsByUser[userId] || []);
+      document.getElementById("wardSelectTitle").textContent = `${getMemberDisplayName(userId, assign.memberMeta)}님 병동 선택`;
 
-      document.getElementById("wardSelectTitle").textContent = `${displayName}님 병동 선택`;
       const availableWards = configData.wards.filter(w => !takenByOthers.has(w.id) && getWardTotal(countsObj[w.id]) >= 1);
-
       const grid = document.getElementById("wardSelectGrid");
       grid.innerHTML = "";
       if (availableWards.length === 0) {
         grid.style.display = "block";
-        grid.innerHTML = `<div style="text-align:center;padding:18px 8px;font-size:13px;color:#64748b;font-weight:700;">선택 가능한 병동이 없습니다.<br/>(당일 총원 1명 이상인 미배정 병동만 표시됩니다)</div>`;
+        grid.innerHTML = `<div style="text-align:center;padding:18px 8px;font-size:13px;color:var(--muted);font-weight:700;">선택 가능한 병동이 없습니다.</div>`;
       } else {
         grid.style.display = "grid";
         availableWards.forEach(w => {
@@ -1538,20 +1720,17 @@
       assign.wardsByUser[assignTargetUserId] = configData.wards.map(w => w.id).filter(wid => tempSelectedWardIds.has(wid));
       assign.initialized = true;
       await dbPatchDailyPath(getTodayStr(), "assignments", assign);
-      hideModal("wardSelectModal");
-      assignTargetUserId = null;
-      await refreshData(false);
+      hideModal("wardSelectModal"); assignTargetUserId = null; await refreshData(false);
     }
 
     /********************************************************************
      * 화면 캡처 · 클립보드 붙여넣기 · 사진 업로드 AI 자동 인식
      ********************************************************************/
     function getSelectedAiTarget() {
-      const checked = document.querySelector('input[name="aiTargetField"]:checked');
-      return checked ? checked.value : "regular";
+      return document.querySelector('input[name="aiTargetField"]:checked')?.value || "regular";
     }
     function ensureApiKeyReady() {
-      if (!configData.geminiApiKey || !configData.geminiApiKey.trim()) {
+      if (!configData.geminiApiKey?.trim()) {
         alert("Gemini API 키가 등록되어 있지 않습니다.\n[관리자] 탭에서 비밀번호 잠금 해제 후 API 키를 먼저 저장해 주세요.");
         return false;
       }
@@ -1560,10 +1739,7 @@
 
     async function startScreenCapture() {
       if (!ensureApiKeyReady()) return;
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-        alert("이 브라우저에서는 PC 화면 캡처를 지원하지 않습니다.\n[사진 업로드 / 촬영] 버튼을 이용해 주세요.");
-        return;
-      }
+      if (!navigator.mediaDevices?.getDisplayMedia) return alert("이 브라우저에서는 PC 화면 캡처를 지원하지 않습니다.\n[사진 업로드 / 촬영] 버튼을 이용해 주세요.");
       let stream = null;
       try {
         stream = await navigator.mediaDevices.getDisplayMedia({ video: { cursor: "never" }, audio: false });
@@ -1585,34 +1761,25 @@
 
     function triggerPhotoUpload() {
       if (!ensureApiKeyReady()) return;
-      const inp = document.getElementById("photoFileInput");
-      inp.value = ""; inp.click();
+      const inp = document.getElementById("photoFileInput"); inp.value = ""; inp.click();
     }
     function handlePhotoSelected(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
+      const file = e.target.files?.[0]; if (!file) return;
       const reader = new FileReader();
-      reader.onload = ev => {
-        const img = new Image();
-        img.onload = () => openCropModal(img);
-        img.src = ev.target.result;
-      };
+      reader.onload = ev => { const img = new Image(); img.onload = () => openCropModal(img); img.src = ev.target.result; };
       reader.readAsDataURL(file);
     }
 
     window.addEventListener("paste", async e => {
       if (!currentUser || activeTab !== "input") return;
-      const anyModalOpen = ["wardModal", "addMemberModal", "wardSelectModal", "callerModal", "cropModal"]
+      const anyModalOpen = ["uiPrefModal", "wardModal", "addMemberModal", "wardSelectModal", "callerModal", "cropModal"]
         .some(id => !document.getElementById(id).classList.contains("hidden"));
       if (anyModalOpen) return;
-      const items = e.clipboardData && e.clipboardData.items;
-      if (!items) return;
-      for (const item of items) {
-        if (item.type && item.type.startsWith("image/")) {
+      for (const item of (e.clipboardData?.items || [])) {
+        if (item.type?.startsWith("image/")) {
           e.preventDefault();
           if (!ensureApiKeyReady()) return;
-          const file = item.getAsFile();
-          if (!file) return;
+          const file = item.getAsFile(); if (!file) return;
           const reader = new FileReader();
           reader.onload = ev => {
             const img = new Image();
@@ -1629,20 +1796,16 @@
       cropSourceImg = img; cropRect = null; cropDragging = false; cropStartPt = null;
       const canvas = document.getElementById("cropCanvas");
       const scale = img.width > 1200 ? (1200 / img.width) : 1;
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      drawCropCanvas();
-      document.getElementById("cropModal").classList.remove("hidden");
+      canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+      drawCropCanvas(); document.getElementById("cropModal").classList.remove("hidden");
     }
     function closeCropModal() {
       cropSourceImg = null; cropRect = null; cropDragging = false;
-      const canvas = document.getElementById("cropCanvas");
-      if (canvas) canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+      document.getElementById("cropCanvas")?.getContext("2d").clearRect(0, 0, 1, 1);
       hideModal("cropModal");
     }
     function drawCropCanvas() {
-      const canvas = document.getElementById("cropCanvas");
-      const ctx = canvas.getContext("2d");
+      const canvas = document.getElementById("cropCanvas"), ctx = canvas.getContext("2d");
       if (!cropSourceImg) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(cropSourceImg, 0, 0, canvas.width, canvas.height);
@@ -1650,24 +1813,15 @@
         const rx = cropRect.w >= 0 ? cropRect.x : cropRect.x + cropRect.w;
         const ry = cropRect.h >= 0 ? cropRect.y : cropRect.y + cropRect.h;
         const rw = Math.abs(cropRect.w), rh = Math.abs(cropRect.h);
-        ctx.fillStyle = "rgba(15,23,42,0.48)";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(
-          cropSourceImg,
-          (rx / canvas.width) * cropSourceImg.width, (ry / canvas.height) * cropSourceImg.height,
-          (rw / canvas.width) * cropSourceImg.width, (rh / canvas.height) * cropSourceImg.height,
-          rx, ry, rw, rh
-        );
-        ctx.strokeStyle = "#22c55e";
-        ctx.lineWidth = Math.max(2, canvas.width / 300);
-        ctx.strokeRect(rx, ry, rw, rh);
+        ctx.fillStyle = "rgba(15,23,42,0.48)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(cropSourceImg, (rx / canvas.width) * cropSourceImg.width, (ry / canvas.height) * cropSourceImg.height,
+          (rw / canvas.width) * cropSourceImg.width, (rh / canvas.height) * cropSourceImg.height, rx, ry, rw, rh);
+        ctx.strokeStyle = "#22c55e"; ctx.lineWidth = Math.max(2, canvas.width / 300); ctx.strokeRect(rx, ry, rw, rh);
       }
     }
     function getCanvasPoint(e) {
-      const canvas = document.getElementById("cropCanvas");
-      const rect = canvas.getBoundingClientRect();
-      const cx = e.touches ? e.touches[0].clientX : e.clientX;
-      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      const canvas = document.getElementById("cropCanvas"), rect = canvas.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX, cy = e.touches ? e.touches[0].clientY : e.clientY;
       return { x: (cx - rect.left) * (canvas.width / rect.width), y: (cy - rect.top) * (canvas.height / rect.height) };
     }
     (function bindCropEvents() {
@@ -1680,14 +1834,11 @@
     })();
 
     function imageToOptimizedBase64(img, normCrop) {
-      const sx = normCrop ? Math.round(normCrop.rx * img.width) : 0;
-      const sy = normCrop ? Math.round(normCrop.ry * img.height) : 0;
-      const sw = normCrop ? Math.round(normCrop.rw * img.width) : img.width;
-      const sh = normCrop ? Math.round(normCrop.rh * img.height) : img.height;
+      const sx = normCrop ? Math.round(normCrop.rx * img.width) : 0, sy = normCrop ? Math.round(normCrop.ry * img.height) : 0;
+      const sw = normCrop ? Math.round(normCrop.rw * img.width) : img.width, sh = normCrop ? Math.round(normCrop.rh * img.height) : img.height;
       const scale = Math.max(sw, sh) > 1600 ? (1600 / Math.max(sw, sh)) : 1;
       const outCanvas = document.createElement("canvas");
-      outCanvas.width = Math.max(1, Math.round(sw * scale));
-      outCanvas.height = Math.max(1, Math.round(sh * scale));
+      outCanvas.width = Math.max(1, Math.round(sw * scale)); outCanvas.height = Math.max(1, Math.round(sh * scale));
       outCanvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, outCanvas.width, outCanvas.height);
       return outCanvas.toDataURL("image/jpeg", 0.88).split(",")[1];
     }
@@ -1699,32 +1850,25 @@
       if (cropRect && Math.abs(cropRect.w) > 15 && Math.abs(cropRect.h) > 15) {
         const rx = cropRect.w >= 0 ? cropRect.x : cropRect.x + cropRect.w;
         const ry = cropRect.h >= 0 ? cropRect.y : cropRect.y + cropRect.h;
-        normCrop = {
-          rx: Math.max(0, rx / canvas.width), ry: Math.max(0, ry / canvas.height),
-          rw: Math.min(1, Math.abs(cropRect.w) / canvas.width), rh: Math.min(1, Math.abs(cropRect.h) / canvas.height)
-        };
+        normCrop = { rx: Math.max(0, rx / canvas.width), ry: Math.max(0, ry / canvas.height),
+          rw: Math.min(1, Math.abs(cropRect.w) / canvas.width), rh: Math.min(1, Math.abs(cropRect.h) / canvas.height) };
       }
       const base64 = imageToOptimizedBase64(cropSourceImg, normCrop);
-      closeCropModal();
-      await recognizeImageWithGemini(base64);
+      closeCropModal(); await recognizeImageWithGemini(base64);
     }
 
-    function normalizeWardKey(str) {
-      return String(str || "").replace(/\s+/g, "").toUpperCase().replace(/W$/g, "병동");
-    }
+    function normalizeWardKey(str) { return String(str || "").replace(/\s+/g, "").toUpperCase().replace(/W$/g, "병동"); }
 
     async function recognizeImageWithGemini(base64Jpeg) {
-      const apiKey = (configData.geminiApiKey || "").trim();
-      if (!apiKey) return;
+      const apiKey = (configData.geminiApiKey || "").trim(); if (!apiKey) return;
       const overlay = document.getElementById("aiLoadingOverlay");
       document.getElementById("aiLoadingText").textContent = "AI가 표에서 환자수를 읽고 있습니다...";
       overlay.classList.remove("hidden");
 
-      const registeredWards = configData.wards.map(w => w.name);
       const prompt =
         `이 이미지는 병원 병동 채혈 현황 표입니다.\n` +
         `각 행의 병동명(또는 병동코드)과 '환자수' 열의 숫자만 추출해 주세요. ('처방수'가 아니라 반드시 '환자수' 열)\n` +
-        `등록된 병동 목록: ${JSON.stringify(registeredWards)}\n` +
+        `등록된 병동 목록: ${JSON.stringify(configData.wards.map(w => w.name))}\n` +
         `가능하면 등록된 병동 명칭에 맞춰 아래 JSON 형식으로만 응답하세요.\n` +
         `{"items":[{"wardName":"병동명","count":숫자}]}`;
 
@@ -1737,12 +1881,10 @@
       try {
         const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
         if (listRes.ok) {
-          const listData = await listRes.json();
-          const autoModels = (listData.models || [])
+          const autoModels = ((await listRes.json()).models || [])
             .filter(m => (m.supportedGenerationMethods || []).includes("generateContent")
               && /gemini.*flash/i.test(m.name) && !/tts|image|audio|live|embed|2\.0/i.test(m.name))
-            .map(m => m.name.replace(/^models\//, ""))
-            .sort((a, b) => b.localeCompare(a));
+            .map(m => m.name.replace(/^models\//, "")).sort((a, b) => b.localeCompare(a));
           if (autoModels.length > 0) models = [...new Set([...autoModels, ...models])];
         }
       } catch (e) {}
@@ -1750,61 +1892,43 @@
       let lastErr = "", parsedResult = null;
       try {
         for (const model of models) {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-          if (!res.ok) {
-            lastErr = `${res.status} ${(await res.text().catch(() => "")).slice(0, 140)}`;
-            if (res.status === 401 || res.status === 403) break;
-            continue;
-          }
-          const data = await res.json();
-          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+          });
+          if (!res.ok) { lastErr = `${res.status} ${(await res.text().catch(() => "")).slice(0, 140)}`; if (res.status === 401 || res.status === 403) break; continue; }
+          const text = (await res.json())?.candidates?.[0]?.content?.parts?.[0]?.text || "";
           parsedResult = JSON.parse(text.replace(/```json/gi, "").replace(/```/g, "").trim());
           break;
         }
       } catch (e) { lastErr = e.message || String(e); }
       finally { overlay.classList.add("hidden"); }
 
-      if (!parsedResult || !Array.isArray(parsedResult.items)) {
-        alert(`이미지 인식에 실패했습니다.\n(${lastErr})`);
-        return;
-      }
+      if (!parsedResult || !Array.isArray(parsedResult.items)) return alert(`이미지 인식에 실패했습니다.\n(${lastErr})`);
       applyRecognizedCounts(parsedResult.items);
     }
 
     function applyRecognizedCounts(items) {
       const targetField = getSelectedAiTarget();
       const prefix = targetField === "extra" ? "ext_" : "reg_";
-      const targetLabel = targetField === "extra" ? "추가" : "정규";
       document.querySelectorAll(".ai-filled").forEach(el => el.classList.remove("ai-filled"));
+      const normMap = new Map(configData.wards.map(w => [normalizeWardKey(w.name), w]));
 
-      const normMap = new Map();
-      configData.wards.forEach(w => normMap.set(normalizeWardKey(w.name), w));
-
-      let matchedCount = 0, totalPatients = 0;
-      const unmatched = [];
+      let matchedCount = 0, totalPatients = 0; const unmatched = [];
       items.forEach(it => {
-        const rawName = String(it.wardName || "").trim();
-        const cntNum = Number(it.count);
+        const rawName = String(it.wardName || "").trim(), cntNum = Number(it.count);
         if (!rawName || Number.isNaN(cntNum) || cntNum < 0) return;
         const key = normalizeWardKey(rawName);
-        let ward = normMap.get(key) || configData.wards.find(w => {
+        const ward = normMap.get(key) || configData.wards.find(w => {
           const wk = normalizeWardKey(w.name);
           return wk === key + "병동" || wk.includes(key) || key.includes(wk);
         });
         if (ward) {
           const inp = document.getElementById(prefix + ward.id);
-          if (inp) {
-            inp.value = Math.round(cntNum);
-            inp.classList.add("ai-filled");
-            updateRowTotal(ward.id);
-            matchedCount++;
-            totalPatients += Math.round(cntNum);
-          }
+          if (inp) { inp.value = Math.round(cntNum); inp.classList.add("ai-filled"); updateRowTotal(ward.id); matchedCount++; totalPatients += Math.round(cntNum); }
         } else unmatched.push(`${rawName}(${Math.round(cntNum)})`);
       });
 
-      let msg = `[자동 입력 완료 — ${targetLabel} 칸]\n• 매칭된 병동: ${matchedCount}곳\n• 인식된 환자수 합계: ${totalPatients}명\n\n노란색 칸을 확인한 뒤 [저장하기]를 눌러주세요.`;
+      let msg = `[자동 입력 완료 — ${targetField === "extra" ? "추가" : "정규"} 칸]\n• 매칭된 병동: ${matchedCount}곳\n• 인식된 환자수 합계: ${totalPatients}명\n\n노란색 칸을 확인한 뒤 [저장하기]를 눌러주세요.`;
       if (unmatched.length > 0) msg += `\n\n※ 미등록 제외 항목:\n${unmatched.join(", ")}`;
       alert(msg);
     }
@@ -1815,12 +1939,9 @@
     function openWardModal(wardId) {
       if (isWardInactive((todayRecord.counts || {})[wardId])) return;
       selectedWardId = wardId;
-      const ward = configData.wards.find(w => w.id === wardId);
-      if (!ward) return;
-      const cInfo = (todayRecord.closed || {})[wardId];
-      const isClosed = Boolean(cInfo && cInfo.isClosed);
-      const sInfo = (todayRecord.supportStopped || {})[wardId];
-      const isStopped = Boolean(sInfo && sInfo.stopped);
+      const ward = configData.wards.find(w => w.id === wardId); if (!ward) return;
+      const cInfo = (todayRecord.closed || {})[wardId], isClosed = Boolean(cInfo?.isClosed);
+      const sInfo = (todayRecord.supportStopped || {})[wardId], isStopped = Boolean(sInfo?.stopped);
 
       document.getElementById("modalWardTitle").textContent = ward.name;
       document.getElementById("modalWardSub").textContent = isClosed
@@ -1840,10 +1961,8 @@
 
     async function setMyStatus(status) {
       if (!selectedWardId) return;
-      const today = getTodayStr();
-      const staffObj = todayRecord.staff || {};
-      const prevEntry = staffObj[currentUser.id];
-      const prevWardId = prevEntry ? prevEntry.wardId : null;
+      const today = getTodayStr(), staffObj = todayRecord.staff || {};
+      const prevWardId = staffObj[currentUser.id]?.wardId || null;
 
       const othersInTarget = Object.values(staffObj).filter(s => s && s.wardId === selectedWardId && s.userId !== currentUser.id);
       if (othersInTarget.length === 0 && !isWardGreenEffective(selectedWardId, todayRecord)) {
@@ -1859,12 +1978,11 @@
       if (prevWardId && prevWardId !== selectedWardId) {
         const remPrev = Object.values(staffObj).filter(s => s && s.wardId === prevWardId && s.userId !== currentUser.id);
         const prevGreen = (todayRecord.wardGreen || {})[prevWardId];
-        if (remPrev.length === 0 && prevGreen && prevGreen.mode === "pending" && (Date.now() - prevGreen.at < GREEN_DELAY_MS)) {
+        if (remPrev.length === 0 && prevGreen?.mode === "pending" && (Date.now() - prevGreen.at < GREEN_DELAY_MS)) {
           await dbPatchDailyPath(today, `wardGreen/${prevWardId}`, null);
         }
       }
-      hideWardModal();
-      await refreshData(false);
+      hideWardModal(); await refreshData(false);
     }
 
     async function toggleSupportStop(shouldStop) {
@@ -1908,10 +2026,8 @@
       configData = await dbGetConfig();
       inputDateRecord = await dbGetDaily(dateStr);
 
-      const tbody = document.getElementById("countInputTbody");
-      tbody.innerHTML = "";
-      const startWardsObj = inputDateRecord.startWards || {};
-      const callersObj = inputDateRecord.callers || {};
+      const tbody = document.getElementById("countInputTbody"); tbody.innerHTML = "";
+      const startWardsObj = inputDateRecord.startWards || {}, callersObj = inputDateRecord.callers || {};
 
       configData.wards.forEach(ward => {
         const cnt = (inputDateRecord.counts || {})[ward.id];
@@ -1929,14 +2045,11 @@
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td style="font-weight:800;line-height:1.2;">
-            ${escapeHtml(ward.name)}
-            <span id="st_${ward.id}" class="ward-sub-status" style="color:${statusColor};">${escapeHtml(statusText)}</span>
-          </td>
+          <td style="font-weight:800;line-height:1.2;">${escapeHtml(ward.name)}<span id="st_${ward.id}" class="ward-sub-status" style="color:${statusColor};">${escapeHtml(statusText)}</span></td>
           <td><input type="checkbox" class="start-ward-chk" id="start_${ward.id}" ${startWardsObj[ward.id] ? "checked" : ""} /></td>
           <td><input type="number" min="0" id="reg_${ward.id}" value="${regVal}" placeholder="-" oninput="updateRowTotal('${ward.id}')" /></td>
           <td><input type="number" min="0" id="ext_${ward.id}" value="${extVal}" placeholder="-" oninput="updateRowTotal('${ward.id}')" /></td>
-          <td id="tot_${ward.id}" style="font-weight:900;font-size:15px;color:${inactive ? "#94a3b8" : "#2563eb"};">${blank ? "-" : totalNum}</td>
+          <td id="tot_${ward.id}" style="font-weight:900;font-size:15px;color:${inactive ? "#94a3b8" : "var(--primary)"};">${blank ? "-" : totalNum}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -1945,17 +2058,13 @@
     function updateRowTotal(wardId) {
       const rRaw = document.getElementById("reg_" + wardId).value.trim();
       const eRaw = document.getElementById("ext_" + wardId).value.trim();
-      const totEl = document.getElementById("tot_" + wardId);
-      const stEl = document.getElementById("st_" + wardId);
+      const totEl = document.getElementById("tot_" + wardId), stEl = document.getElementById("st_" + wardId);
       if (rRaw === "" && eRaw === "") {
-        totEl.textContent = "-"; totEl.style.color = "#94a3b8";
-        stEl.textContent = "채혈없음"; stEl.style.color = "#94a3b8";
+        totEl.textContent = "-"; totEl.style.color = "#94a3b8"; stEl.textContent = "채혈없음"; stEl.style.color = "#94a3b8";
       } else {
         const sum = (Number(rRaw) || 0) + (Number(eRaw) || 0);
-        totEl.textContent = sum;
-        totEl.style.color = sum === 0 ? "#dc2626" : "#2563eb";
-        stEl.textContent = sum === 0 ? "채혈없음(0)" : "활성";
-        stEl.style.color = sum === 0 ? "#94a3b8" : "#16a34a";
+        totEl.textContent = sum; totEl.style.color = sum === 0 ? "#dc2626" : "var(--primary)";
+        stEl.textContent = sum === 0 ? "채혈없음(0)" : "활성"; stEl.style.color = sum === 0 ? "#94a3b8" : "#16a34a";
       }
     }
 
@@ -1968,8 +2077,7 @@
       await dbPatchDailyPath(dateStr, "startWards", emptyStarts);
       await dbPatchDailyPath(dateStr, "callers", {});
       alert(`${dateStr} 병동/건수가 초기화되었습니다.`);
-      await loadInputDateRecord();
-      if (dateStr === getTodayStr()) await refreshData(false);
+      await loadInputDateRecord(); if (dateStr === getTodayStr()) await refreshData(false);
     }
 
     async function savePatientCounts() {
@@ -1999,11 +2107,9 @@
 
     function openCallerModal(zeroWards, existingCallers) {
       document.getElementById("callerModalTitle").textContent = `총원 0 / 공란 병동 확인 (${zeroWards.length}곳)`;
-      const listEl = document.getElementById("callerList");
-      listEl.innerHTML = "";
+      const listEl = document.getElementById("callerList"); listEl.innerHTML = "";
       zeroWards.forEach(w => {
-        const row = document.createElement("div");
-        row.className = "caller-row";
+        const row = document.createElement("div"); row.className = "caller-row";
         row.innerHTML = `
           <div class="caller-ward-label">${escapeHtml(w.name)}<span class="caller-ward-sub">${escapeHtml(w.reason)}</span></div>
           <div class="caller-input-wrap"><span>통화자:</span><input type="text" id="caller_inp_${w.id}" value="${escapeHtml(existingCallers[w.id] || "")}" placeholder="이름 입력" /></div>
@@ -2017,10 +2123,7 @@
       if (!pendingSavePayload) return;
       const { dateStr, newCounts, newStartWards, zeroWards } = pendingSavePayload;
       const newCallers = {};
-      zeroWards.forEach(w => {
-        const val = document.getElementById(`caller_inp_${w.id}`)?.value.trim() || "";
-        if (val) newCallers[w.id] = val;
-      });
+      zeroWards.forEach(w => { const val = document.getElementById(`caller_inp_${w.id}`)?.value.trim() || ""; if (val) newCallers[w.id] = val; });
       hideModal("callerModal"); pendingSavePayload = null;
       await executeSaveCounts(dateStr, newCounts, newStartWards, newCallers);
     }
@@ -2030,13 +2133,11 @@
       await dbPatchDailyPath(dateStr, "startWards", newStartWards);
       await dbPatchDailyPath(dateStr, "callers", newCallers);
       alert(`${dateStr} 병동/건수 및 통화자 정보가 저장되었습니다.`);
-      await loadInputDateRecord();
-      if (dateStr === getTodayStr()) await refreshData(false);
+      await loadInputDateRecord(); if (dateStr === getTodayStr()) await refreshData(false);
     }
 
     async function exportExcelRange() {
-      const start = document.getElementById("exportStart").value;
-      const end = document.getElementById("exportEnd").value;
+      const start = document.getElementById("exportStart").value, end = document.getElementById("exportEnd").value;
       if (!start || !end || start > end) return alert("시작일과 종료일을 올바르게 선택해 주세요.");
       const allDaily = await dbGetAllDailyForExport();
       const rows = [];
@@ -2044,27 +2145,22 @@
         if (dateStr < start || dateStr > end) return;
         const rec = allDaily[dateStr] || {};
         configData.wards.forEach(w => {
-          const c = (rec.counts || {})[w.id];
-          const blank = isWardBlank(c);
-          const reg = blank ? "" : (Number(c.regular) || 0);
-          const ext = blank ? "" : (Number(c.extra) || 0);
-          const tot = blank ? "" : (reg + ext);
-          const inactive = blank || tot === 0;
-          const cl = (rec.closed || {})[w.id];
-          const stp = (rec.supportStopped || {})[w.id];
+          const c = (rec.counts || {})[w.id], blank = isWardBlank(c);
+          const reg = blank ? "" : (Number(c.regular) || 0), ext = blank ? "" : (Number(c.extra) || 0);
+          const tot = blank ? "" : (reg + ext), inactive = blank || tot === 0;
+          const cl = (rec.closed || {})[w.id], stp = (rec.supportStopped || {})[w.id];
           rows.push({
             "날짜": dateStr, "병동": w.name, "시작병동": (rec.startWards || {})[w.id] ? "Y" : "",
             "정규": reg, "추가": ext, "총원": tot, "통화자": (rec.callers || {})[w.id] || "",
-            "지원중지": (!inactive && stp && stp.stopped) ? "지원중지" : "",
-            "마감여부": inactive ? "채혈없음" : (cl && cl.isClosed ? "마감" : "미마감"),
-            "마감자": (!inactive && cl && cl.isClosed) ? (cl.by || "") : ""
+            "지원중지": (!inactive && stp?.stopped) ? "지원중지" : "",
+            "마감여부": inactive ? "채혈없음" : (cl?.isClosed ? "마감" : "미마감"),
+            "마감자": (!inactive && cl?.isClosed) ? (cl.by || "") : ""
           });
         });
       });
       if (rows.length === 0) return alert("선택한 기간에 저장된 기록이 없습니다.");
       if (typeof XLSX !== "undefined") {
-        const ws = XLSX.utils.json_to_sheet(rows);
-        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.json_to_sheet(rows), wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, "채혈기록");
         XLSX.writeFile(wb, `채혈현황_${start}_${end}.xlsx`);
       } else {
@@ -2081,11 +2177,9 @@
      ********************************************************************/
     function lockAdminSecrets() {
       adminSecretsUnlocked = false;
-      const lockBox = document.getElementById("adminSecretLockBox");
-      const contentBox = document.getElementById("adminSecretContent");
+      document.getElementById("adminSecretLockBox")?.classList.remove("hidden");
+      document.getElementById("adminSecretContent")?.classList.add("hidden");
       const pwInput = document.getElementById("adminUnlockPwInput");
-      if (lockBox) lockBox.classList.remove("hidden");
-      if (contentBox) contentBox.classList.add("hidden");
       if (pwInput) pwInput.value = "";
     }
 
@@ -2107,21 +2201,17 @@
 
     function populateSecretFields() {
       document.getElementById("adminSbUrl").value = configData.supabaseUrl || "";
-      const anonEl = document.getElementById("adminSbAnon");
-      const feedEl = document.getElementById("adminSbFeedKey");
-      anonEl.type = "password"; anonEl.value = configData.supabaseAnonKey || "";
-      feedEl.type = "password"; feedEl.value = configData.supabaseFeedKey || "";
-
-      const keyInput = document.getElementById("adminGeminiKey");
-      keyInput.type = "password"; keyInput.value = configData.geminiApiKey || "";
+      const a = document.getElementById("adminSbAnon"), f = document.getElementById("adminSbFeedKey"), g = document.getElementById("adminGeminiKey");
+      a.type = "password"; a.value = configData.supabaseAnonKey || "";
+      f.type = "password"; f.value = configData.supabaseFeedKey || "";
+      g.type = "password"; g.value = configData.geminiApiKey || "";
     }
 
     async function renderAdminTables() {
       configData = await dbGetConfig();
       if (adminSecretsUnlocked) populateSecretFields();
 
-      const wTbody = document.getElementById("adminWardTbody");
-      wTbody.innerHTML = "";
+      const wTbody = document.getElementById("adminWardTbody"); wTbody.innerHTML = "";
       configData.wards.forEach((w, idx) => {
         const tr = document.createElement("tr");
         tr.innerHTML = `
@@ -2136,8 +2226,7 @@
         wTbody.appendChild(tr);
       });
 
-      const uTbody = document.getElementById("adminUserTbody");
-      uTbody.innerHTML = "";
+      const uTbody = document.getElementById("adminUserTbody"); uTbody.innerHTML = "";
       configData.users.forEach((u, idx) => {
         const tr = document.createElement("tr");
         tr.innerHTML = `
@@ -2158,7 +2247,6 @@
       const next = a.type === "password" ? "text" : "password";
       a.type = next; f.type = next;
     }
-
     async function saveSupabaseConfig() {
       if (!adminSecretsUnlocked) return;
       configData.supabaseUrl = document.getElementById("adminSbUrl").value.trim().replace(/\/+$/, "");
@@ -2167,7 +2255,6 @@
       await dbSaveConfig(configData);
       alert("Supabase 명단 연동 설정이 저장되었습니다.");
     }
-
     function toggleApiKeyVisibility() {
       const inp = document.getElementById("adminGeminiKey");
       inp.type = inp.type === "password" ? "text" : "password";
@@ -2189,8 +2276,7 @@
       const name = document.getElementById("newWardName").value.trim();
       if (!name) return alert("병동명을 입력하세요.");
       configData.wards.push({ id: "w_" + Date.now(), name });
-      await dbSaveConfig(configData);
-      document.getElementById("newWardName").value = "";
+      await dbSaveConfig(configData); document.getElementById("newWardName").value = "";
       await renderAdminTables(); await refreshData(false);
     }
     async function deleteWard(wardId) {
