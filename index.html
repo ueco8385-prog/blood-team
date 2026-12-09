@@ -1054,10 +1054,10 @@
         <div class="panel">
           <h2>
             <span>병동/건수 입력</span>
-            <button class="btn btn-outline btn-xs" onclick="clearAllInputsBlank()">전체 공란 비우기</button>
+            <button class="btn btn-danger btn-xs" onclick="resetPatientCountsDate()">초기화</button>
           </h2>
 
-          <!-- [신규] 화면 캡처 / 붙여넣기 / 사진 자동 입력 -->
+          <!-- 화면 캡처 / 붙여넣기 / 사진 자동 입력 -->
           <div class="ai-box">
             <div class="ai-box-header">
               <span class="ai-box-title">화면 · 사진 자동 입력 (환자수 추출)</span>
@@ -1079,7 +1079,7 @@
 
           <p style="margin:0 0 10px;font-size:12px;color:#475569;line-height:1.45;">
             * <b>시작병동</b> 체크 시 <b>연두색</b>, 미체크(1명 이상)는 <b>흰색</b>, 공란 또는 <b>총원 0</b>은 <b>회색(클릭 불가)</b>으로 표시됩니다.<br/>
-            * 저장 시 <b>총원 0 또는 공란</b> 병동이 있으면 <b>통화자 이름 입력 팝업</b>이 열립니다.
+            * <b>초기화</b>는 선택한 날짜의 건수·시작병동·통화자 기록을 모두 비우고 즉시 저장합니다.
           </p>
           <div class="row-flex" style="margin-bottom:10px;">
             <div>
@@ -1126,7 +1126,7 @@
 
       <!-- [탭 4] 관리자 설정 -->
       <section id="tabAdmin" class="hidden">
-        <!-- [신규] AI API 키 설정 -->
+        <!-- AI API 키 설정 -->
         <div class="panel">
           <h2>AI 자동 인식 설정 (Gemini API 키)</h2>
           <p style="margin:0 0 10px;font-size:12px;color:#475569;line-height:1.45;">
@@ -1135,7 +1135,7 @@
           <div class="row-flex">
             <div>
               <label for="adminGeminiKey">Gemini API 키</label>
-              <input type="password" id="adminGeminiKey" placeholder="AIzaSy... 키 붙여넣기" autocomplete="off" />
+              <input type="password" id="adminGeminiKey" placeholder="API 키 붙여넣기" autocomplete="off" />
             </div>
             <div style="flex:0 0 auto;display:flex;gap:6px;">
               <button type="button" class="btn btn-outline btn-sm" onclick="toggleApiKeyVisibility()">보기</button>
@@ -1349,7 +1349,7 @@
 
     // 크롭(영역 지정) 상태
     let cropSourceImg = null;
-    let cropRect = null; // { x, y, w, h } in canvas pixel coords
+    let cropRect = null;
     let cropDragging = false;
     let cropStartPt = null;
 
@@ -1984,7 +1984,6 @@
         if (!user) return;
         const myWardIds = (assign.wardsByUser[uid] || []).filter(wid => wardMap.has(wid));
 
-        // 해당 인원에게 배정된 병동들의 당일 채혈인원 총합 계산
         const totalPatients = myWardIds.reduce((sum, wid) => sum + getWardTotal(countsObj[wid]), 0);
 
         const row = document.createElement("div");
@@ -2153,7 +2152,7 @@
     }
 
     /********************************************************************
-     * [신규] 화면 캡처 · 클립보드 붙여넣기 · 사진 업로드 AI 자동 인식
+     * 화면 캡처 · 클립보드 붙여넣기 · 사진 업로드 AI 자동 인식 (최신 모델 자동 선택)
      ********************************************************************/
     function getSelectedAiTarget() {
       const checked = document.querySelector('input[name="aiTargetField"]:checked');
@@ -2168,7 +2167,6 @@
       return true;
     }
 
-    // 방식 1: PC 화면 캡처 (창 선택 → 크롭 모달)
     async function startScreenCapture() {
       if (!ensureApiKeyReady()) return;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
@@ -2206,7 +2204,6 @@
       }
     }
 
-    // 방식 3: 사진 업로드 / 카메라 촬영 → 크롭 모달
     function triggerPhotoUpload() {
       if (!ensureApiKeyReady()) return;
       const inp = document.getElementById("photoFileInput");
@@ -2226,7 +2223,6 @@
       reader.readAsDataURL(file);
     }
 
-    // 방식 2: Ctrl + V 클립보드 이미지 즉시 인식 (Win + Shift + S 연동)
     window.addEventListener("paste", async e => {
       if (!currentUser || activeTab !== "input") return;
       const anyModalOpen = ["wardModal", "addMemberModal", "wardSelectModal", "callerModal", "cropModal"]
@@ -2256,7 +2252,6 @@
       }
     });
 
-    // 크롭 모달 열기 / 드래그 영역 지정
     function openCropModal(img) {
       cropSourceImg = img;
       cropRect = null;
@@ -2390,7 +2385,7 @@
         };
       }
       const base64 = imageToOptimizedBase64(cropSourceImg, normCrop);
-      closeCropModal(); // 메모리에서 원본 즉시 해제
+      closeCropModal();
       await recognizeImageWithGemini(base64);
     }
 
@@ -2430,7 +2425,22 @@
         }
       };
 
-      const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+      // 사용 가능한 최신 Flash 모델 자동 조회 (구버전 종료 대비)
+      let models = ["gemini-flash-latest", "gemini-2.5-flash"];
+      try {
+        const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        if (listRes.ok) {
+          const listData = await listRes.json();
+          const autoModels = (listData.models || [])
+            .filter(m => (m.supportedGenerationMethods || []).includes("generateContent")
+              && /gemini.*flash/i.test(m.name)
+              && !/tts|image|audio|live|embed|2\.0/i.test(m.name))
+            .map(m => m.name.replace(/^models\//, ""))
+            .sort((a, b) => b.localeCompare(a));
+          if (autoModels.length > 0) models = [...new Set([...autoModels, ...models])];
+        }
+      } catch (e) {}
+
       let lastErr = "";
       let parsedResult = null;
 
@@ -2444,8 +2454,8 @@
           });
           if (!res.ok) {
             const errTxt = await res.text().catch(() => "");
-            lastErr = `${res.status} ${errTxt.slice(0, 120)}`;
-            if (res.status === 400 || res.status === 403) break; // 키 오류는 재시도 불필요
+            lastErr = `${res.status} ${errTxt.slice(0, 140)}`;
+            if (res.status === 401 || res.status === 403) break;
             continue;
           }
           const data = await res.json();
@@ -2469,11 +2479,10 @@
     }
 
     function applyRecognizedCounts(items) {
-      const targetField = getSelectedAiTarget(); // "regular" | "extra"
+      const targetField = getSelectedAiTarget();
       const prefix = targetField === "extra" ? "ext_" : "reg_";
       const targetLabel = targetField === "extra" ? "추가" : "정규";
 
-      // 이전 하이라이트 제거
       document.querySelectorAll(".ai-filled").forEach(el => el.classList.remove("ai-filled"));
 
       const normMap = new Map();
@@ -2493,7 +2502,6 @@
         const key = normalizeWardKey(rawName);
         let ward = normMap.get(key);
         if (!ward) {
-          // 부분 일치 보조 매칭 (예: "101" -> "101병동")
           ward = configData.wards.find(w => {
             const wk = normalizeWardKey(w.name);
             return wk === key + "병동" || wk.includes(key) || key.includes(wk);
@@ -2704,7 +2712,7 @@
     }
 
     /********************************************************************
-     * [탭 3] 병동/건수 입력 & 엑셀 출력
+     * [탭 3] 병동/건수 입력 (초기화 버튼 포함) & 엑셀 출력
      ********************************************************************/
     async function loadInputDateRecord() {
       const dateStr = document.getElementById("inputDate").value || getTodayStr();
@@ -2778,17 +2786,24 @@
       }
     }
 
-    function clearAllInputsBlank() {
-      if (!confirm("현재 화면의 모든 병동 입력칸을 공란으로 비우고 시작병동 체크를 해제하시겠습니까?\n(비운 뒤 '저장하기'를 눌러야 반영됩니다.)")) return;
+    // [신규] 병동/건수 즉시 초기화 (공란 저장, 통화자 팝업 생략)
+    async function resetPatientCountsDate() {
+      const dateStr = document.getElementById("inputDate").value || getTodayStr();
+      if (!confirm(`[${dateStr}]의 모든 병동 건수, 시작병동 체크, 통화자 기록을 초기화하시겠습니까?\n(즉시 저장되어 반영됩니다.)`)) return;
+
+      const emptyCounts = {};
+      const emptyStarts = {};
       configData.wards.forEach(ward => {
-        const rEl = document.getElementById("reg_" + ward.id);
-        const eEl = document.getElementById("ext_" + ward.id);
-        const sEl = document.getElementById("start_" + ward.id);
-        if (rEl) { rEl.value = ""; rEl.classList.remove("ai-filled"); }
-        if (eEl) { eEl.value = ""; eEl.classList.remove("ai-filled"); }
-        if (sEl) sEl.checked = false;
-        updateRowTotal(ward.id);
+        emptyCounts[ward.id] = { regular: "", extra: "" };
+        emptyStarts[ward.id] = false;
       });
+
+      await dbPatchDailyPath(dateStr, "counts", emptyCounts);
+      await dbPatchDailyPath(dateStr, "startWards", emptyStarts);
+      await dbPatchDailyPath(dateStr, "callers", {});
+      alert(`${dateStr} 병동/건수가 초기화되었습니다.`);
+      await loadInputDateRecord();
+      if (dateStr === getTodayStr()) await refreshData(false);
     }
 
     async function savePatientCounts() {
