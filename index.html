@@ -106,6 +106,7 @@
     .btn-dark { background: #1f2937; color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-warning { background: #ea580c; color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
     .btn-sm { min-height: 36px; padding: 6px 10px; font-size: 13px; }
     .btn-xs { min-height: 30px; padding: 4px 8px; font-size: 12px; }
@@ -546,6 +547,7 @@
     .assign-user-info {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 6px;
       font-size: 15px;
       font-weight: 900;
@@ -558,6 +560,20 @@
       font-weight: 900;
       padding: 2px 6px;
       border-radius: 6px;
+    }
+    .assign-total-badge {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .assign-total-badge.zero {
+      background: #e2e8f0;
+      color: #64748b;
+      border-color: #cbd5e1;
     }
     .assign-row-btns {
       display: flex;
@@ -598,6 +614,69 @@
       font-size: 12px;
       color: #94a3b8;
       font-weight: 700;
+    }
+
+    /* AI 자동 인식 바 */
+    .ai-box {
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 12px;
+    }
+    .ai-box-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .ai-box-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #1e3a8a;
+    }
+    .ai-target-toggle {
+      display: inline-flex;
+      background: #dbeafe;
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .ai-target-toggle label {
+      margin: 0;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #1e40af;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .ai-target-toggle input[type="radio"] {
+      width: auto;
+      margin: 0;
+      accent-color: #2563eb;
+    }
+    .ai-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 6px;
+    }
+    .ai-sub-hint {
+      font-size: 11.5px;
+      color: #334155;
+      line-height: 1.45;
+      margin: 0;
+    }
+    .ai-filled {
+      background: #fef9c3 !important;
+      border-color: #eab308 !important;
+      box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.25);
     }
 
     /* 표 */
@@ -673,7 +752,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.55);
+      background: rgba(0,0,0,0.58);
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -686,12 +765,15 @@
     .modal-box {
       width: 100%;
       max-width: 420px;
-      max-height: 86vh;
+      max-height: 88vh;
       overflow-y: auto;
       background: #fff;
       border-radius: 16px;
       padding: 18px;
       box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+    }
+    .modal-box.modal-wide {
+      max-width: 780px;
     }
     .modal-title { font-size: 17px; font-weight: 900; margin: 0 0 4px; }
     .modal-sub { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; line-height: 1.4; }
@@ -702,6 +784,58 @@
       gap: 8px;
       margin-top: 12px;
     }
+
+    /* 크롭 캔버스 */
+    .crop-stage {
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 6px;
+      text-align: center;
+      overflow: hidden;
+      touch-action: none;
+    }
+    #cropCanvas {
+      max-width: 100%;
+      max-height: 55vh;
+      display: block;
+      margin: 0 auto;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* 로딩 오버레이 */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .loading-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px 24px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #0f172a;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      max-width: 320px;
+      width: 100%;
+    }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 4px solid #dbeafe;
+      border-top-color: #2563eb;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     /* 병동선택 모달 그리드 */
     .select-ward-grid {
@@ -901,14 +1035,15 @@
         <div class="panel">
           <h2>
             <span>당일 채혈자 병동지정</span>
-            <div style="display:flex;gap:6px;">
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
               <button class="btn btn-primary btn-xs" onclick="openAddMemberModal()">+ 인원추가</button>
+              <button class="btn btn-danger btn-xs" onclick="resetAssignedWardsOnly()">초기화</button>
               <button class="btn btn-outline btn-xs" onclick="refreshData(true)">↻ 갱신</button>
             </div>
           </h2>
           <p style="margin:0 0 10px;font-size:12px;color:#475569;line-height:1.45;">
             * 관리자 설정에서 <b>D</b>에 체크된 인원이 매일 기본 출력됩니다. (다음 날 자동 초기화)<br/>
-            * <b>병동선택</b>에는 당일 <b>총원 1명 이상</b>이면서 다른 사람에게 미배정된 병동만 표시됩니다.
+            * <b>초기화</b>는 현재 인원 명단은 유지하고 배정된 병동만 모두 해제합니다.
           </p>
           <div id="assignList" class="assign-list"></div>
         </div>
@@ -921,6 +1056,27 @@
             <span>병동/건수 입력</span>
             <button class="btn btn-outline btn-xs" onclick="clearAllInputsBlank()">전체 공란 비우기</button>
           </h2>
+
+          <!-- [신규] 화면 캡처 / 붙여넣기 / 사진 자동 입력 -->
+          <div class="ai-box">
+            <div class="ai-box-header">
+              <span class="ai-box-title">화면 · 사진 자동 입력 (환자수 추출)</span>
+              <div class="ai-target-toggle">
+                <label><input type="radio" name="aiTargetField" value="regular" checked /> 정규에 입력</label>
+                <label><input type="radio" name="aiTargetField" value="extra" /> 추가에 입력</label>
+              </div>
+            </div>
+            <div class="ai-btn-row">
+              <button type="button" class="btn btn-primary btn-sm" onclick="startScreenCapture()">화면 캡처 (PC)</button>
+              <button type="button" class="btn btn-success btn-sm" onclick="triggerPhotoUpload()">사진 업로드 / 촬영</button>
+            </div>
+            <input type="file" id="photoFileInput" accept="image/*" class="hidden" onchange="handlePhotoSelected(event)" />
+            <p class="ai-sub-hint">
+              • <b>PC 빠른 방법:</b> 병원 화면에서 <b>Win + Shift + S</b>로 표만 캡처한 뒤, 이 화면에서 <b>Ctrl + V</b>를 누르면 즉시 인식됩니다.<br/>
+              • 이미지는 서버에 저장되지 않고 즉시 삭제되며, 인식된 칸만 채워지므로 확인 후 <b>저장하기</b>를 눌러주세요.
+            </p>
+          </div>
+
           <p style="margin:0 0 10px;font-size:12px;color:#475569;line-height:1.45;">
             * <b>시작병동</b> 체크 시 <b>연두색</b>, 미체크(1명 이상)는 <b>흰색</b>, 공란 또는 <b>총원 0</b>은 <b>회색(클릭 불가)</b>으로 표시됩니다.<br/>
             * 저장 시 <b>총원 0 또는 공란</b> 병동이 있으면 <b>통화자 이름 입력 팝업</b>이 열립니다.
@@ -970,6 +1126,24 @@
 
       <!-- [탭 4] 관리자 설정 -->
       <section id="tabAdmin" class="hidden">
+        <!-- [신규] AI API 키 설정 -->
+        <div class="panel">
+          <h2>AI 자동 인식 설정 (Gemini API 키)</h2>
+          <p style="margin:0 0 10px;font-size:12px;color:#475569;line-height:1.45;">
+            * <b>aistudio.google.com</b>에서 발급받은 무료 Gemini API 키를 1회 저장하면 모든 근무자가 화면 캡처·사진 자동 입력을 사용할 수 있습니다.
+          </p>
+          <div class="row-flex">
+            <div>
+              <label for="adminGeminiKey">Gemini API 키</label>
+              <input type="password" id="adminGeminiKey" placeholder="AIzaSy... 키 붙여넣기" autocomplete="off" />
+            </div>
+            <div style="flex:0 0 auto;display:flex;gap:6px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleApiKeyVisibility()">보기</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveGeminiApiKey()">API 키 저장</button>
+            </div>
+          </div>
+        </div>
+
         <div class="panel">
           <h2>병동 관리 및 표시 순서 변경</h2>
           <div class="row-flex" style="margin-bottom:12px;">
@@ -1123,10 +1297,32 @@
     </div>
   </div>
 
+  <!-- [모달 5] 화면 캡처 / 사진 영역 지정 (드래그 크롭) -->
+  <div id="cropModal" class="modal-backdrop hidden" onclick="closeBackdrop(event, 'cropModal')">
+    <div class="modal-box modal-wide" onclick="event.stopPropagation()">
+      <h3 class="modal-title">인식할 표 영역 지정</h3>
+      <p class="modal-sub">마우스 또는 손가락으로 <b>병동명과 환자수 표 부분만 드래그</b>한 뒤 [인식하기]를 누르세요. (드래그하지 않으면 전체 화면을 인식합니다)</p>
+      <div class="crop-stage">
+        <canvas id="cropCanvas"></canvas>
+      </div>
+      <div class="modal-footer-row">
+        <button class="btn btn-outline" onclick="closeCropModal()">취소</button>
+        <button class="btn btn-primary" onclick="runCropRecognition()">인식하기 (환자수 추출)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI 분석 중 로딩 오버레이 -->
+  <div id="aiLoadingOverlay" class="loading-overlay hidden">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <div id="aiLoadingText">AI가 표에서 환자수를 읽고 있습니다...</div>
+    </div>
+  </div>
+
   <script>
     /********************************************************************
      * [설정] Firebase 프로젝트 ID (Cloud Firestore 전용)
-     * - 비워두면("") 로컬 테스트 모드(브라우저 저장소)로 작동합니다.
      ********************************************************************/
     const FIREBASE_PROJECT_ID = "blood-team-2c24e";
 
@@ -1139,7 +1335,7 @@
     const SESSION_USER_KEY = "phlebotomy_session_user_id";
 
     // 전역 상태
-    let configData = { wards: [], users: [] };
+    let configData = { wards: [], users: [], geminiApiKey: "" };
     let todayRecord = emptyDaily();
     let inputDateRecord = null;
     let currentUser = null;
@@ -1150,6 +1346,12 @@
     let pendingSavePayload = null;
     let refreshTimer = null;
     let refreshTickCount = 0;
+
+    // 크롭(영역 지정) 상태
+    let cropSourceImg = null;
+    let cropRect = null; // { x, y, w, h } in canvas pixel coords
+    let cropDragging = false;
+    let cropStartPt = null;
 
     function getTodayStr() {
       const d = new Date();
@@ -1176,7 +1378,7 @@
         { id: "lee",   pw: "1234", name: "이영희", isAdmin: false, canWithdraw: false, isD: true },
         { id: "park",  pw: "1234", name: "박민수", isAdmin: false, canWithdraw: true,  isD: true }
       ];
-      return { wards: defaultWards, users: defaultUsers };
+      return { wards: defaultWards, users: defaultUsers, geminiApiKey: "" };
     }
 
     function emptyDaily() {
@@ -1321,7 +1523,12 @@
 
     async function dbGetConfig() {
       if (!isFirestoreMode()) {
-        return readLocalAll().config;
+        const cfg = readLocalAll().config || getDefaultConfig();
+        return {
+          wards: Array.isArray(cfg.wards) ? cfg.wards : [],
+          users: Array.isArray(cfg.users) ? cfg.users : [],
+          geminiApiKey: cfg.geminiApiKey || ""
+        };
       }
       const res = await fetch(`${getFirestoreBaseUrl()}/config/main`);
       if (res.status === 404) {
@@ -1345,7 +1552,8 @@
       const parsed = JSON.parse(rawJson);
       return {
         wards: Array.isArray(parsed.wards) ? parsed.wards : [],
-        users: Array.isArray(parsed.users) ? parsed.users : []
+        users: Array.isArray(parsed.users) ? parsed.users : [],
+        geminiApiKey: parsed.geminiApiKey || ""
       };
     }
 
@@ -1438,10 +1646,13 @@
     }
 
     /********************************************************************
-     * 공용 모달 닫기 헬퍼
+     * 공용 모달 헬퍼
      ********************************************************************/
     function closeBackdrop(e, modalId) {
-      if (e.target.id === modalId) hideModal(modalId);
+      if (e.target.id === modalId) {
+        if (modalId === "cropModal") closeCropModal();
+        else hideModal(modalId);
+      }
     }
     function hideModal(modalId) {
       document.getElementById(modalId).classList.add("hidden");
@@ -1619,7 +1830,6 @@
       const stoppedObj = todayRecord.supportStopped || {};
       const callersObj = todayRecord.callers || {};
 
-      // 병동지정 담당자 매핑 (wardId -> 담당자 이름)
       const assign = getEffectiveAssignments();
       const userNameMap = new Map(configData.users.map(u => [u.id, u.name]));
       const assignedNameByWard = {};
@@ -1640,7 +1850,6 @@
         const inactive = isWardInactive(cnt);
         const card = document.createElement("div");
 
-        // 공란 또는 총원 0 -> 회색 + 클릭 불가 + 통화자 이름 표시
         if (inactive) {
           const callerName = callersObj[ward.id] || "";
           card.className = "ward-card inactive";
@@ -1684,7 +1893,6 @@
         card.className = cardClass;
         card.onclick = () => openWardModal(ward.id);
 
-        // 마감 또는 지원중지 시 지정 담당자 이름은 표시하지 않고 상태 태그만 표시
         let tagHtml = "";
         if (isClosed) {
           tagHtml = `<span class="ward-tag ward-closed-tag">마감</span>`;
@@ -1751,7 +1959,7 @@
     }
 
     /********************************************************************
-     * [탭 2] 병동지정 (D 기본출력 · 인원추가/삭제 · 중복배정 차단)
+     * [탭 2] 병동지정 (인원별 총 채혈인원 합계 + 병동만 초기화)
      ********************************************************************/
     function renderAssignBoard() {
       const container = document.getElementById("assignList");
@@ -1776,6 +1984,9 @@
         if (!user) return;
         const myWardIds = (assign.wardsByUser[uid] || []).filter(wid => wardMap.has(wid));
 
+        // 해당 인원에게 배정된 병동들의 당일 채혈인원 총합 계산
+        const totalPatients = myWardIds.reduce((sum, wid) => sum + getWardTotal(countsObj[wid]), 0);
+
         const row = document.createElement("div");
         row.className = "assign-row";
 
@@ -1795,6 +2006,7 @@
             <div class="assign-user-info">
               <span>${escapeHtml(user.name)}</span>
               ${user.isD ? `<span class="d-badge">D</span>` : ""}
+              <span class="assign-total-badge${totalPatients === 0 ? " zero" : ""}">총 ${totalPatients}명</span>
             </div>
             <div class="assign-row-btns">
               <button class="btn btn-primary btn-xs" onclick="openWardSelectModal('${uid}')">병동선택</button>
@@ -1805,6 +2017,17 @@
         `;
         container.appendChild(row);
       });
+    }
+
+    async function resetAssignedWardsOnly() {
+      if (!confirm("오늘 배정된 병동을 모두 해제하시겠습니까?\n(현재 인원 명단은 그대로 유지됩니다.)")) return;
+      const assign = getEffectiveAssignments();
+      const clearedMap = {};
+      assign.memberIds.forEach(uid => { clearedMap[uid] = []; });
+      assign.wardsByUser = clearedMap;
+      assign.initialized = true;
+      await dbPatchDailyPath(getTodayStr(), "assignments", assign);
+      await refreshData(false);
     }
 
     function openAddMemberModal() {
@@ -1927,6 +2150,380 @@
       hideModal("wardSelectModal");
       assignTargetUserId = null;
       await refreshData(false);
+    }
+
+    /********************************************************************
+     * [신규] 화면 캡처 · 클립보드 붙여넣기 · 사진 업로드 AI 자동 인식
+     ********************************************************************/
+    function getSelectedAiTarget() {
+      const checked = document.querySelector('input[name="aiTargetField"]:checked');
+      return checked ? checked.value : "regular";
+    }
+
+    function ensureApiKeyReady() {
+      if (!configData.geminiApiKey || !configData.geminiApiKey.trim()) {
+        alert("Gemini API 키가 등록되어 있지 않습니다.\n[관리자] 탭 상단의 'AI 자동 인식 설정'에서 무료 API 키를 먼저 저장해 주세요.");
+        return false;
+      }
+      return true;
+    }
+
+    // 방식 1: PC 화면 캡처 (창 선택 → 크롭 모달)
+    async function startScreenCapture() {
+      if (!ensureApiKeyReady()) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        alert("이 브라우저(모바일 등)에서는 PC 화면 캡처를 지원하지 않습니다.\n[사진 업로드 / 촬영] 버튼을 이용해 주세요.");
+        return;
+      }
+      let stream = null;
+      try {
+        stream = await navigator.mediaDevices.getDisplayMedia({
+          video: { cursor: "never" },
+          audio: false
+        });
+        const video = document.createElement("video");
+        video.srcObject = stream;
+        video.muted = true;
+        await video.play();
+        await new Promise(r => setTimeout(r, 220));
+
+        const tempCanvas = document.createElement("canvas");
+        tempCanvas.width = video.videoWidth;
+        tempCanvas.height = video.videoHeight;
+        tempCanvas.getContext("2d").drawImage(video, 0, 0);
+
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+
+        const img = new Image();
+        img.onload = () => openCropModal(img);
+        img.src = tempCanvas.toDataURL("image/jpeg", 0.92);
+      } catch (err) {
+        if (stream) stream.getTracks().forEach(t => t.stop());
+        if (err && err.name !== "NotAllowedError" && err.name !== "AbortError") {
+          alert("화면 캡처 중 오류가 발생했습니다: " + err.message);
+        }
+      }
+    }
+
+    // 방식 3: 사진 업로드 / 카메라 촬영 → 크롭 모달
+    function triggerPhotoUpload() {
+      if (!ensureApiKeyReady()) return;
+      const inp = document.getElementById("photoFileInput");
+      inp.value = "";
+      inp.click();
+    }
+
+    function handlePhotoSelected(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => openCropModal(img);
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // 방식 2: Ctrl + V 클립보드 이미지 즉시 인식 (Win + Shift + S 연동)
+    window.addEventListener("paste", async e => {
+      if (!currentUser || activeTab !== "input") return;
+      const anyModalOpen = ["wardModal", "addMemberModal", "wardSelectModal", "callerModal", "cropModal"]
+        .some(id => !document.getElementById(id).classList.contains("hidden"));
+      if (anyModalOpen) return;
+
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type && item.type.startsWith("image/")) {
+          e.preventDefault();
+          if (!ensureApiKeyReady()) return;
+          const file = item.getAsFile();
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            const img = new Image();
+            img.onload = async () => {
+              const base64 = imageToOptimizedBase64(img, null);
+              await recognizeImageWithGemini(base64);
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+          return;
+        }
+      }
+    });
+
+    // 크롭 모달 열기 / 드래그 영역 지정
+    function openCropModal(img) {
+      cropSourceImg = img;
+      cropRect = null;
+      cropDragging = false;
+      cropStartPt = null;
+
+      const canvas = document.getElementById("cropCanvas");
+      const maxW = 1200;
+      const scale = img.width > maxW ? (maxW / img.width) : 1;
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+
+      drawCropCanvas();
+      document.getElementById("cropModal").classList.remove("hidden");
+    }
+
+    function closeCropModal() {
+      cropSourceImg = null;
+      cropRect = null;
+      cropDragging = false;
+      const canvas = document.getElementById("cropCanvas");
+      if (canvas) canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+      hideModal("cropModal");
+    }
+
+    function drawCropCanvas() {
+      const canvas = document.getElementById("cropCanvas");
+      const ctx = canvas.getContext("2d");
+      if (!cropSourceImg) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(cropSourceImg, 0, 0, canvas.width, canvas.height);
+
+      if (cropRect && Math.abs(cropRect.w) > 5 && Math.abs(cropRect.h) > 5) {
+        const rx = cropRect.w >= 0 ? cropRect.x : cropRect.x + cropRect.w;
+        const ry = cropRect.h >= 0 ? cropRect.y : cropRect.y + cropRect.h;
+        const rw = Math.abs(cropRect.w);
+        const rh = Math.abs(cropRect.h);
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.48)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(
+          cropSourceImg,
+          (rx / canvas.width) * cropSourceImg.width,
+          (ry / canvas.height) * cropSourceImg.height,
+          (rw / canvas.width) * cropSourceImg.width,
+          (rh / canvas.height) * cropSourceImg.height,
+          rx, ry, rw, rh
+        );
+        ctx.strokeStyle = "#22c55e";
+        ctx.lineWidth = Math.max(2, canvas.width / 300);
+        ctx.strokeRect(rx, ry, rw, rh);
+      }
+    }
+
+    function getCanvasPoint(e) {
+      const canvas = document.getElementById("cropCanvas");
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    (function bindCropEvents() {
+      const canvas = document.getElementById("cropCanvas");
+      const onDown = e => {
+        if (!cropSourceImg) return;
+        e.preventDefault();
+        cropDragging = true;
+        cropStartPt = getCanvasPoint(e);
+        cropRect = { x: cropStartPt.x, y: cropStartPt.y, w: 0, h: 0 };
+        drawCropCanvas();
+      };
+      const onMove = e => {
+        if (!cropDragging || !cropStartPt) return;
+        e.preventDefault();
+        const pt = getCanvasPoint(e);
+        cropRect = {
+          x: cropStartPt.x,
+          y: cropStartPt.y,
+          w: pt.x - cropStartPt.x,
+          h: pt.y - cropStartPt.y
+        };
+        drawCropCanvas();
+      };
+      const onUp = () => {
+        cropDragging = false;
+      };
+      canvas.addEventListener("mousedown", onDown);
+      canvas.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+      canvas.addEventListener("touchstart", onDown, { passive: false });
+      canvas.addEventListener("touchmove", onMove, { passive: false });
+      window.addEventListener("touchend", onUp);
+    })();
+
+    function imageToOptimizedBase64(img, normalizedCrop) {
+      const sx = normalizedCrop ? Math.round(normalizedCrop.rx * img.width) : 0;
+      const sy = normalizedCrop ? Math.round(normalizedCrop.ry * img.height) : 0;
+      const sw = normalizedCrop ? Math.round(normalizedCrop.rw * img.width) : img.width;
+      const sh = normalizedCrop ? Math.round(normalizedCrop.rh * img.height) : img.height;
+
+      const maxDim = 1600;
+      const scale = Math.max(sw, sh) > maxDim ? (maxDim / Math.max(sw, sh)) : 1;
+      const outW = Math.max(1, Math.round(sw * scale));
+      const outH = Math.max(1, Math.round(sh * scale));
+
+      const outCanvas = document.createElement("canvas");
+      outCanvas.width = outW;
+      outCanvas.height = outH;
+      outCanvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+      return outCanvas.toDataURL("image/jpeg", 0.88).split(",")[1];
+    }
+
+    async function runCropRecognition() {
+      if (!cropSourceImg) return;
+      const canvas = document.getElementById("cropCanvas");
+      let normCrop = null;
+      if (cropRect && Math.abs(cropRect.w) > 15 && Math.abs(cropRect.h) > 15) {
+        const rx = cropRect.w >= 0 ? cropRect.x : cropRect.x + cropRect.w;
+        const ry = cropRect.h >= 0 ? cropRect.y : cropRect.y + cropRect.h;
+        const rw = Math.abs(cropRect.w);
+        const rh = Math.abs(cropRect.h);
+        normCrop = {
+          rx: Math.max(0, rx / canvas.width),
+          ry: Math.max(0, ry / canvas.height),
+          rw: Math.min(1, rw / canvas.width),
+          rh: Math.min(1, rh / canvas.height)
+        };
+      }
+      const base64 = imageToOptimizedBase64(cropSourceImg, normCrop);
+      closeCropModal(); // 메모리에서 원본 즉시 해제
+      await recognizeImageWithGemini(base64);
+    }
+
+    function normalizeWardKey(str) {
+      return String(str || "")
+        .replace(/\s+/g, "")
+        .toUpperCase()
+        .replace(/W$/g, "병동");
+    }
+
+    async function recognizeImageWithGemini(base64Jpeg) {
+      const apiKey = (configData.geminiApiKey || "").trim();
+      if (!apiKey) return;
+
+      const overlay = document.getElementById("aiLoadingOverlay");
+      overlay.classList.remove("hidden");
+
+      const registeredWards = configData.wards.map(w => w.name);
+      const prompt =
+        `이 이미지는 병원 병동 채혈 현황 표입니다.\n` +
+        `표에서 각 행의 병동명(또는 병동코드)과 '환자수' 열의 숫자만 정확히 추출해 주세요.\n` +
+        `주의: '처방수' 열이 아니라 반드시 '환자수' 열의 숫자를 가져와야 합니다.\n` +
+        `현재 등록된 병동 목록: ${JSON.stringify(registeredWards)}\n` +
+        `가능하면 병동 목록의 정확한 명칭에 맞춰서 아래 JSON 형식으로만 응답하세요.\n` +
+        `{"items":[{"wardName":"병동명","count":숫자}]}`;
+
+      const payload = {
+        contents: [{
+          parts: [
+            { text: prompt },
+            { inline_data: { mime_type: "image/jpeg", data: base64Jpeg } }
+          ]
+        }],
+        generationConfig: {
+          temperature: 0,
+          responseMimeType: "application/json"
+        }
+      };
+
+      const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+      let lastErr = "";
+      let parsedResult = null;
+
+      try {
+        for (const model of models) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) {
+            const errTxt = await res.text().catch(() => "");
+            lastErr = `${res.status} ${errTxt.slice(0, 120)}`;
+            if (res.status === 400 || res.status === 403) break; // 키 오류는 재시도 불필요
+            continue;
+          }
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const cleaned = text.replace(/```json/gi, "").replace(/```/g, "").trim();
+          parsedResult = JSON.parse(cleaned);
+          break;
+        }
+      } catch (e) {
+        lastErr = e.message || String(e);
+      } finally {
+        overlay.classList.add("hidden");
+      }
+
+      if (!parsedResult || !Array.isArray(parsedResult.items)) {
+        alert(`이미지 인식에 실패했습니다.\nAPI 키가 올바른지 확인하거나 표 영역을 더 선명하게 지정해 주세요.\n(${lastErr})`);
+        return;
+      }
+
+      applyRecognizedCounts(parsedResult.items);
+    }
+
+    function applyRecognizedCounts(items) {
+      const targetField = getSelectedAiTarget(); // "regular" | "extra"
+      const prefix = targetField === "extra" ? "ext_" : "reg_";
+      const targetLabel = targetField === "extra" ? "추가" : "정규";
+
+      // 이전 하이라이트 제거
+      document.querySelectorAll(".ai-filled").forEach(el => el.classList.remove("ai-filled"));
+
+      const normMap = new Map();
+      configData.wards.forEach(w => {
+        normMap.set(normalizeWardKey(w.name), w);
+      });
+
+      let matchedCount = 0;
+      let totalPatients = 0;
+      const unmatched = [];
+
+      items.forEach(it => {
+        const rawName = String(it.wardName || "").trim();
+        const cntNum = Number(it.count);
+        if (!rawName || Number.isNaN(cntNum) || cntNum < 0) return;
+
+        const key = normalizeWardKey(rawName);
+        let ward = normMap.get(key);
+        if (!ward) {
+          // 부분 일치 보조 매칭 (예: "101" -> "101병동")
+          ward = configData.wards.find(w => {
+            const wk = normalizeWardKey(w.name);
+            return wk === key + "병동" || wk.includes(key) || key.includes(wk);
+          });
+        }
+
+        if (ward) {
+          const inp = document.getElementById(prefix + ward.id);
+          if (inp) {
+            inp.value = Math.round(cntNum);
+            inp.classList.add("ai-filled");
+            updateRowTotal(ward.id);
+            matchedCount++;
+            totalPatients += Math.round(cntNum);
+          }
+        } else {
+          unmatched.push(`${rawName}(${Math.round(cntNum)})`);
+        }
+      });
+
+      let msg =
+        `[자동 입력 완료 — ${targetLabel} 칸]\n` +
+        `• 매칭된 병동: ${matchedCount}곳\n` +
+        `• 인식된 환자수 합계: ${totalPatients}명\n\n` +
+        `노란색으로 강조된 숫자를 눈으로 확인한 뒤 [저장하기]를 눌러주세요.`;
+
+      if (unmatched.length > 0) {
+        msg += `\n\n※ 앱에 미등록되어 제외된 항목:\n${unmatched.join(", ")}`;
+      }
+      alert(msg);
     }
 
     /********************************************************************
@@ -2107,7 +2704,7 @@
     }
 
     /********************************************************************
-     * [탭 3] 병동/건수 입력 (총원 0 회색 · 통화자 입력 팝업) & 엑셀 출력
+     * [탭 3] 병동/건수 입력 & 엑셀 출력
      ********************************************************************/
     async function loadInputDateRecord() {
       const dateStr = document.getElementById("inputDate").value || getTodayStr();
@@ -2187,8 +2784,8 @@
         const rEl = document.getElementById("reg_" + ward.id);
         const eEl = document.getElementById("ext_" + ward.id);
         const sEl = document.getElementById("start_" + ward.id);
-        if (rEl) rEl.value = "";
-        if (eEl) eEl.value = "";
+        if (rEl) { rEl.value = ""; rEl.classList.remove("ai-filled"); }
+        if (eEl) { eEl.value = ""; eEl.classList.remove("ai-filled"); }
         if (sEl) sEl.checked = false;
         updateRowTotal(ward.id);
       });
@@ -2349,10 +2946,16 @@
     }
 
     /********************************************************************
-     * [탭 4] 관리자 설정 (병동 순서 · 근무자 일괄저장 및 D 체크박스)
+     * [탭 4] 관리자 설정 (API 키 · 병동 순서 · 근무자 일괄저장)
      ********************************************************************/
     async function renderAdminTables() {
       configData = await dbGetConfig();
+
+      const keyInput = document.getElementById("adminGeminiKey");
+      if (keyInput) {
+        keyInput.type = "password";
+        keyInput.value = configData.geminiApiKey || "";
+      }
 
       const wTbody = document.getElementById("adminWardTbody");
       wTbody.innerHTML = "";
@@ -2391,6 +2994,19 @@
         `;
         uTbody.appendChild(tr);
       });
+    }
+
+    function toggleApiKeyVisibility() {
+      const inp = document.getElementById("adminGeminiKey");
+      if (!inp) return;
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    async function saveGeminiApiKey() {
+      const val = document.getElementById("adminGeminiKey").value.trim();
+      configData.geminiApiKey = val;
+      await dbSaveConfig(configData);
+      alert(val ? "Gemini API 키가 저장되었습니다. 이제 모든 근무자가 자동 입력을 사용할 수 있습니다." : "Gemini API 키가 삭제되었습니다.");
     }
 
     async function moveWard(idx, direction) {
