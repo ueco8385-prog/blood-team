@@ -4,6 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>채혈팀 실시간 업무현황</title>
+
+  <!-- PWA 앱 설치 및 아이콘 설정 -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="채혈현황" />
+
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/xlsx.full.min.js"></script>
   <style>
     :root {
@@ -61,6 +72,7 @@
     .topbar-left { display: flex; flex-direction: column; gap: 2px; }
     .topbar-title { font-size: 15px; font-weight: 800; }
     .topbar-sub { font-size: 11px; color: #cbd5e1; }
+    .topbar-right { display: flex; align-items: center; gap: 6px; }
 
     .tabs { display: flex; gap: 5px; padding: 8px 8px 0; max-width: 1100px; margin: 0 auto; }
     .tab-btn {
@@ -198,6 +210,18 @@
     .panel { background: #fff; border-radius: 14px; padding: 12px; margin-bottom: 12px; border: 1px solid var(--border); }
     .panel h2 { margin: 0 0 10px; font-size: 15px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 
+    /* 관리자 보안 잠금 박스 */
+    .secret-lock-panel {
+      background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    }
+    .secret-lock-title { font-size: 14.5px; font-weight: 900; color: #92400e; margin: 0 0 6px; display: flex; align-items: center; gap: 6px; }
+    .secret-lock-desc { font-size: 12px; color: #78350f; margin: 0 0 10px; line-height: 1.45; }
+    .secret-unlocked-bar {
+      background: #fef2f2; border: 1.5px solid #fca5a5; border-radius: 12px; padding: 9px 12px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12.5px; font-weight: 800; color: #991b1b;
+    }
+
     .feed-sync-bar {
       background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px;
       padding: 8px 10px; margin-bottom: 10px; font-size: 12px; font-weight: 800; color: #166534;
@@ -312,6 +336,9 @@
         <input type="password" id="loginPw" placeholder="비밀번호 입력" autocomplete="current-password" />
       </div>
       <button class="btn btn-primary btn-block" onclick="handleLogin()">로그인</button>
+      <button id="installBtnLogin" class="btn btn-success btn-block hidden" style="margin-top:8px;" onclick="triggerPwaInstall()">
+        홈 화면에 앱 설치
+      </button>
       <div class="hint-box">
         <strong>초기 테스트 계정</strong><br/>
         • 관리자: <b>admin</b> / <b>1234</b> (전체 권한)<br/>
@@ -330,7 +357,10 @@
           <span id="currentUserLabel"></span> · 갱신: <span id="lastSyncLabel">-</span>
         </div>
       </div>
-      <button class="btn btn-outline btn-sm" style="color:#fff;background:#334155;border-color:#475569;" onclick="handleLogout()">로그아웃</button>
+      <div class="topbar-right">
+        <button id="installBtnTop" class="btn btn-success btn-xs hidden" onclick="triggerPwaInstall()">앱 설치</button>
+        <button class="btn btn-outline btn-sm" style="color:#fff;background:#334155;border-color:#475569;" onclick="handleLogout()">로그아웃</button>
+      </div>
     </header>
 
     <nav class="tabs">
@@ -373,7 +403,7 @@
         <div id="wardGrid" class="ward-grid"></div>
       </section>
 
-      <!-- [탭 2] 병동지정 (Supabase 03:00 자동연동 + 강제호출 + 불러온 시간 기록) -->
+      <!-- [탭 2] 병동지정 -->
       <section id="tabAssign" class="hidden">
         <div class="panel">
           <h2>
@@ -460,41 +490,64 @@
 
       <!-- [탭 4] 관리자 설정 -->
       <section id="tabAdmin" class="hidden">
-        <!-- [신규] Supabase 병동채혈 명단 연동 설정 -->
-        <div class="panel">
-          <h2>Supabase 병동채혈 명단 연동 설정 (매일 03:00 자동 호출)</h2>
-          <p style="margin:0 0 10px;font-size:12px;color:#475569;line-height:1.45;">
-            * 외부 Supabase 서버의 <code>blood_feed</code> RPC에서 당일 채혈자 명단을 불러옵니다. 1회 저장하면 전체 팀원이 공용으로 사용합니다.
+        <!-- [신규] API 및 Supabase 설정 비밀번호 잠금 영역 -->
+        <div id="adminSecretLockBox" class="secret-lock-panel">
+          <div class="secret-lock-title">🔒 API · Supabase 연동 설정 (잠김)</div>
+          <p class="secret-lock-desc">
+            실수로 연동 키가 수정되는 것을 막기 위해 숨겨져 있습니다.<br/>
+            확인하거나 수정하려면 <b>현재 로그인한 관리자 본인의 비밀번호</b>를 다시 입력하세요.
           </p>
-          <div class="form-group">
-            <label for="adminSbUrl">① 서버 주소 (Supabase URL)</label>
-            <input type="text" id="adminSbUrl" placeholder="https://xxxx.supabase.co" autocomplete="off" />
-          </div>
-          <div class="form-group">
-            <label for="adminSbAnon">② 공개 키 (anon key)</label>
-            <input type="password" id="adminSbAnon" placeholder="eyJhbGci..." autocomplete="off" />
-          </div>
-          <div class="form-group">
-            <label for="adminSbFeedKey">③ 연동 키 (p_key)</label>
-            <input type="password" id="adminSbFeedKey" placeholder="연동 키 입력" autocomplete="off" />
-          </div>
-          <div style="display:flex;gap:6px;justify-content:flex-end;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="toggleSupabaseKeysVisibility()">키 보기/숨기기</button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="saveSupabaseConfig()">연동 설정 저장</button>
+          <div class="row-flex">
+            <div>
+              <input type="password" id="adminUnlockPwInput" placeholder="본인 비밀번호 입력" autocomplete="off" />
+            </div>
+            <div style="flex:0 0 auto;">
+              <button type="button" class="btn btn-warning btn-sm" onclick="unlockAdminSecrets()">잠금 해제</button>
+            </div>
           </div>
         </div>
 
-        <!-- AI API 키 설정 -->
-        <div class="panel">
-          <h2>AI 자동 인식 설정 (Gemini API 키)</h2>
-          <div class="row-flex">
-            <div>
-              <label for="adminGeminiKey">Gemini API 키</label>
-              <input type="password" id="adminGeminiKey" placeholder="API 키 붙여넣기" autocomplete="off" />
+        <!-- 잠금 해제 시에만 표시되는 영역 -->
+        <div id="adminSecretContent" class="hidden">
+          <div class="secret-unlocked-bar">
+            <span>🔓 API · Supabase 설정이 열려 있습니다. (수정 후 잠그기를 권장합니다)</span>
+            <button type="button" class="btn btn-dark btn-xs" onclick="lockAdminSecrets()">다시 잠그기</button>
+          </div>
+
+          <div class="panel">
+            <h2>Supabase 병동채혈 명단 연동 설정 (매일 03:00 자동 호출)</h2>
+            <p style="margin:0 0 10px;font-size:12px;color:#475569;line-height:1.45;">
+              * 외부 Supabase 서버의 <code>blood_feed</code> RPC에서 당일 채혈자 명단을 불러옵니다.
+            </p>
+            <div class="form-group">
+              <label for="adminSbUrl">① 서버 주소 (Supabase URL)</label>
+              <input type="text" id="adminSbUrl" placeholder="https://xxxx.supabase.co" autocomplete="off" />
             </div>
-            <div style="flex:0 0 auto;display:flex;gap:6px;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="toggleApiKeyVisibility()">보기</button>
-              <button type="button" class="btn btn-primary btn-sm" onclick="saveGeminiApiKey()">API 키 저장</button>
+            <div class="form-group">
+              <label for="adminSbAnon">② 공개 키 (anon key)</label>
+              <input type="password" id="adminSbAnon" placeholder="eyJhbGci..." autocomplete="off" />
+            </div>
+            <div class="form-group">
+              <label for="adminSbFeedKey">③ 연동 키 (p_key)</label>
+              <input type="password" id="adminSbFeedKey" placeholder="연동 키 입력" autocomplete="off" />
+            </div>
+            <div style="display:flex;gap:6px;justify-content:flex-end;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleSupabaseKeysVisibility()">키 보기/숨기기</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveSupabaseConfig()">연동 설정 저장</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>AI 자동 인식 설정 (Gemini API 키)</h2>
+            <div class="row-flex">
+              <div>
+                <label for="adminGeminiKey">Gemini API 키</label>
+                <input type="password" id="adminGeminiKey" placeholder="API 키 붙여넣기" autocomplete="off" />
+              </div>
+              <div style="flex:0 0 auto;display:flex;gap:6px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleApiKeyVisibility()">보기</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="saveGeminiApiKey()">API 키 저장</button>
+              </div>
             </div>
           </div>
         </div>
@@ -630,6 +683,39 @@
 
   <script>
     /********************************************************************
+     * [신규] PWA 서비스 워커 등록 및 앱 설치 버튼 제어
+     ********************************************************************/
+    let deferredInstallPrompt = null;
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById("installBtnLogin")?.classList.remove("hidden");
+      document.getElementById("installBtnTop")?.classList.remove("hidden");
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      document.getElementById("installBtnLogin")?.classList.add("hidden");
+      document.getElementById("installBtnTop")?.classList.add("hidden");
+    });
+
+    async function triggerPwaInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById("installBtnLogin")?.classList.add("hidden");
+      document.getElementById("installBtnTop")?.classList.add("hidden");
+    }
+
+    /********************************************************************
      * [설정] Firebase 프로젝트 ID (Cloud Firestore 전용)
      ********************************************************************/
     const FIREBASE_PROJECT_ID = "blood-team-2c24e";
@@ -659,7 +745,10 @@
     let refreshTimer = null;
     let refreshTickCount = 0;
 
-    // Supabase 자동 호출 중복 방지 상태
+    // 관리자 보안 설정 잠금 상태
+    let adminSecretsUnlocked = false;
+
+    // Supabase 자동 호출 중복 방지
     let isSyncingFeed = false;
     let lastAutoFeedAttemptAt = 0;
 
@@ -673,12 +762,8 @@
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
-    function getTimeStr() {
-      return new Date().toTimeString().slice(0, 8);
-    }
-    function getDateTimeStr() {
-      return `${getTodayStr()} ${getTimeStr()}`;
-    }
+    function getTimeStr() { return new Date().toTimeString().slice(0, 8); }
+    function getDateTimeStr() { return `${getTodayStr()} ${getTimeStr()}`; }
 
     function getDefaultConfig() {
       const defaultWards = [
@@ -716,9 +801,7 @@
       if (isWardBlank(cnt)) return 0;
       return (Number(cnt.regular) || 0) + (Number(cnt.extra) || 0);
     }
-    function isWardInactive(cnt) {
-      return isWardBlank(cnt) || getWardTotal(cnt) === 0;
-    }
+    function isWardInactive(cnt) { return isWardBlank(cnt) || getWardTotal(cnt) === 0; }
     function isWardGreenEffective(wardId, record) {
       if (!record) return false;
       if (record.startWards && record.startWards[wardId]) return true;
@@ -729,7 +812,6 @@
       return false;
     }
 
-    // 당일 병동지정 상태 (외부 불러온 인원 메타데이터 포함)
     function getEffectiveAssignments() {
       const raw = todayRecord.assignments;
       const validUserIds = new Set(configData.users.map(u => u.id));
@@ -737,16 +819,10 @@
       if (!raw || !raw.initialized) {
         const dMembers = configData.users.filter(u => Boolean(u.isD)).map(u => u.id);
         return {
-          initialized: false,
-          memberIds: dMembers,
-          memberMeta: {},
-          wardsByUser: {},
-          syncedDate: raw?.syncedDate || "",
-          syncedAt: raw?.syncedAt || 0,
-          syncedTimeStr: raw?.syncedTimeStr || "",
-          syncedType: raw?.syncedType || "",
-          syncedCount: raw?.syncedCount ?? null,
-          syncedAfterTarget: Boolean(raw?.syncedAfterTarget)
+          initialized: false, memberIds: dMembers, memberMeta: {}, wardsByUser: {},
+          syncedDate: raw?.syncedDate || "", syncedAt: raw?.syncedAt || 0,
+          syncedTimeStr: raw?.syncedTimeStr || "", syncedType: raw?.syncedType || "",
+          syncedCount: raw?.syncedCount ?? null, syncedAfterTarget: Boolean(raw?.syncedAfterTarget)
         };
       }
 
@@ -757,16 +833,10 @@
         wardsByUser[uid] = Array.isArray(raw.wardsByUser?.[uid]) ? [...raw.wardsByUser[uid]] : [];
       });
       return {
-        initialized: true,
-        memberIds,
-        memberMeta,
-        wardsByUser,
-        syncedDate: raw.syncedDate || "",
-        syncedAt: raw.syncedAt || 0,
-        syncedTimeStr: raw.syncedTimeStr || "",
-        syncedType: raw.syncedType || "",
-        syncedCount: raw.syncedCount ?? null,
-        syncedAfterTarget: Boolean(raw.syncedAfterTarget)
+        initialized: true, memberIds, memberMeta, wardsByUser,
+        syncedDate: raw.syncedDate || "", syncedAt: raw.syncedAt || 0,
+        syncedTimeStr: raw.syncedTimeStr || "", syncedType: raw.syncedType || "",
+        syncedCount: raw.syncedCount ?? null, syncedAfterTarget: Boolean(raw.syncedAfterTarget)
       };
     }
 
@@ -778,7 +848,7 @@
     }
 
     /********************************************************************
-     * 데이터 저장소 (로컬 테스트 모드 <-> Cloud Firestore REST API)
+     * 데이터 저장소 (로컬 <-> Cloud Firestore REST API)
      ********************************************************************/
     function isFirestoreMode() { return Boolean(FIREBASE_PROJECT_ID && FIREBASE_PROJECT_ID.trim().length > 0); }
     function getFirestoreBaseUrl() {
@@ -842,19 +912,11 @@
         parsed = readLocalAll().config || getDefaultConfig();
       } else {
         const res = await fetch(`${getFirestoreBaseUrl()}/config/main`);
-        if (res.status === 404) {
-          const def = getDefaultConfig();
-          await dbSaveConfig(def);
-          return def;
-        }
+        if (res.status === 404) { const def = getDefaultConfig(); await dbSaveConfig(def); return def; }
         if (!res.ok) throw new Error(`Firestore config GET failed: ${res.status}`);
         const doc = await res.json();
         const rawJson = doc.fields && doc.fields.json && doc.fields.json.stringValue;
-        if (!rawJson) {
-          const def = getDefaultConfig();
-          await dbSaveConfig(def);
-          return def;
-        }
+        if (!rawJson) { const def = getDefaultConfig(); await dbSaveConfig(def); return def; }
         parsed = JSON.parse(rawJson);
       }
       return {
@@ -868,17 +930,12 @@
     }
 
     async function dbSaveConfig(cfg) {
-      if (!isFirestoreMode()) {
-        const all = readLocalAll(); all.config = cfg; writeLocalAll(all); return;
-      }
+      if (!isFirestoreMode()) { const all = readLocalAll(); all.config = cfg; writeLocalAll(all); return; }
       await firestorePatchField("config", "main", "json", cfg);
     }
 
     async function dbGetDaily(dateStr) {
-      if (!isFirestoreMode()) {
-        const all = readLocalAll();
-        return Object.assign(emptyDaily(), all.daily[dateStr] || {});
-      }
+      if (!isFirestoreMode()) { const all = readLocalAll(); return Object.assign(emptyDaily(), all.daily[dateStr] || {}); }
       const res = await fetch(`${getFirestoreBaseUrl()}/daily/${encodeURIComponent(dateStr)}`);
       if (res.status === 404) return emptyDaily();
       if (!res.ok) throw new Error(`Firestore daily GET failed: ${res.status}`);
@@ -891,10 +948,7 @@
         if (!all.daily[dateStr]) all.daily[dateStr] = emptyDaily();
         const parts = subPath.split("/");
         let cur = all.daily[dateStr];
-        for (let i = 0; i < parts.length - 1; i++) {
-          if (!cur[parts[i]]) cur[parts[i]] = {};
-          cur = cur[parts[i]];
-        }
+        for (let i = 0; i < parts.length - 1; i++) { if (!cur[parts[i]]) cur[parts[i]] = {}; cur = cur[parts[i]]; }
         if (value === null) delete cur[parts[parts.length - 1]];
         else cur[parts[parts.length - 1]] = value;
         pruneOldLocalRecords(all.daily);
@@ -942,7 +996,7 @@
     }
 
     /********************************************************************
-     * [신규] Supabase 병동채혈 명단 연동 (03:00 자동 호출 + 강제호출)
+     * Supabase 병동채혈 명단 연동 (03:00 자동 호출 + 강제호출)
      ********************************************************************/
     function isSupabaseConfigured() {
       return Boolean(
@@ -954,29 +1008,20 @@
 
     async function checkAndAutoFetchBloodFeed() {
       if (isSyncingFeed || !isSupabaseConfigured()) return;
-
       const now = new Date();
-      if (now.getHours() < AUTO_FEED_HOUR) return; // 새벽 03:00 이전에는 자동 호출 안 함
-
+      if (now.getHours() < AUTO_FEED_HOUR) return;
       const today = getTodayStr();
       const assign = todayRecord.assignments;
-      if (assign && assign.syncedDate === today && assign.syncedAfterTarget) {
-        return; // 오늘 03:00 이후 이미 동기화 완료됨
-      }
-
-      // 실패 시 5분간 재시도 억제
+      if (assign && assign.syncedDate === today && assign.syncedAfterTarget) return;
       if (Date.now() - lastAutoFeedAttemptAt < 5 * 60 * 1000) return;
       lastAutoFeedAttemptAt = Date.now();
-
       await fetchBloodFeed(false);
     }
 
     async function fetchBloodFeed(isManual) {
       if (isSyncingFeed) return;
       if (!isSupabaseConfigured()) {
-        if (isManual) {
-          alert("Supabase 연동 설정이 비어 있습니다.\n[관리자] 탭 상단의 'Supabase 병동채혈 명단 연동 설정'에서 서버 주소·공개 키·연동 키를 저장해 주세요.");
-        }
+        if (isManual) alert("Supabase 연동 설정이 비어 있습니다.\n[관리자] 탭에서 비밀번호로 잠금 해제 후 설정을 저장해 주세요.");
         return;
       }
 
@@ -1004,28 +1049,19 @@
           body: JSON.stringify({ p_key: feedKey, p_date: today })
         });
 
-        if (!res.ok) {
-          const errTxt = await res.text().catch(() => "");
-          throw new Error(`HTTP ${res.status} ${errTxt.slice(0, 120)}`);
-        }
+        if (!res.ok) throw new Error(`HTTP ${res.status} ${(await res.text().catch(() => "")).slice(0, 120)}`);
 
         const list = await res.json();
         if (!Array.isArray(list)) throw new Error("응답 데이터가 배열 형식이 아닙니다.");
 
-        // ord(병동채혈 순번) 기준 오름차순 정렬
         const sorted = [...list].sort((a, b) => (Number(a.ord) || 999) - (Number(b.ord) || 999));
-
         const prevAssign = getEffectiveAssignments();
         const now = new Date();
         const syncedTimeStr = getDateTimeStr();
         const syncedType = isManual ? "강제호출" : "자동(03:00)";
         const syncedAfterTarget = now.getHours() >= AUTO_FEED_HOUR;
 
-        const newMemberIds = [];
-        const newMemberMeta = {};
-        const newWardsByUser = {};
-        const seenIds = new Set();
-
+        const newMemberIds = [], newMemberMeta = {}, newWardsByUser = {}, seenIds = new Set();
         sorted.forEach(item => {
           const rawName = String(item.name || "").trim();
           if (!rawName) return;
@@ -1035,29 +1071,14 @@
           seenIds.add(uid);
 
           newMemberIds.push(uid);
-          newMemberMeta[uid] = {
-            name: rawName,
-            substitute: Boolean(item.substitute),
-            ord: item.ord ?? null,
-            external: !matchedUser
-          };
-          // 기존에 배정되어 있던 병동이 있으면 그대로 보존
-          newWardsByUser[uid] = Array.isArray(prevAssign.wardsByUser[uid])
-            ? [...prevAssign.wardsByUser[uid]]
-            : [];
+          newMemberMeta[uid] = { name: rawName, substitute: Boolean(item.substitute), ord: item.ord ?? null, external: !matchedUser };
+          newWardsByUser[uid] = Array.isArray(prevAssign.wardsByUser[uid]) ? [...prevAssign.wardsByUser[uid]] : [];
         });
 
         const updatedAssign = {
-          initialized: true,
-          memberIds: newMemberIds,
-          memberMeta: newMemberMeta,
-          wardsByUser: newWardsByUser,
-          syncedDate: today,
-          syncedAt: Date.now(),
-          syncedTimeStr,
-          syncedType,
-          syncedCount: newMemberIds.length,
-          syncedAfterTarget
+          initialized: true, memberIds: newMemberIds, memberMeta: newMemberMeta, wardsByUser: newWardsByUser,
+          syncedDate: today, syncedAt: Date.now(), syncedTimeStr, syncedType,
+          syncedCount: newMemberIds.length, syncedAfterTarget
         };
 
         await dbPatchDailyPath(today, "assignments", updatedAssign);
@@ -1066,17 +1087,13 @@
         if (activeTab === "assign") renderAssignBoard();
 
         if (isManual) {
-          if (newMemberIds.length === 0) {
-            alert(`[${today}] 불러오기 완료 (0명)\n오늘 예정된 병동채혈 명단이 없습니다.\n불러온 시간: ${syncedTimeStr}`);
-          } else {
-            alert(`[${today}] 당일 채혈자 ${newMemberIds.length}명을 불러왔습니다.\n불러온 시간: ${syncedTimeStr}`);
-          }
+          alert(newMemberIds.length === 0
+            ? `[${today}] 불러오기 완료 (0명)\n오늘 예정된 병동채혈 명단이 없습니다.\n불러온 시간: ${syncedTimeStr}`
+            : `[${today}] 당일 채혈자 ${newMemberIds.length}명을 불러왔습니다.\n불러온 시간: ${syncedTimeStr}`);
         }
       } catch (err) {
         console.error("Supabase blood_feed error:", err);
-        if (isManual) {
-          alert(`채혈자 명단 불러오기에 실패했습니다.\n연동 키와 네트워크 상태를 확인해 주세요.\n(${err.message})`);
-        }
+        if (isManual) alert(`채혈자 명단 불러오기에 실패했습니다.\n(${err.message})`);
       } finally {
         isSyncingFeed = false;
         if (isManual) overlay.classList.add("hidden");
@@ -1121,6 +1138,7 @@
     function handleLogout() {
       sessionStorage.removeItem(SESSION_USER_KEY);
       currentUser = null;
+      lockAdminSecrets();
       if (refreshTimer) clearInterval(refreshTimer);
       document.body.classList.remove("withdraw-active");
       document.getElementById("appView").classList.add("hidden");
@@ -1161,11 +1179,13 @@
       document.getElementById("tabBtnInput").classList.remove("hidden");
       document.getElementById("tabBtnAdmin").classList.toggle("hidden", !currentUser.isAdmin);
 
-      const withdrawBtn = document.getElementById("withdrawBtn");
-      withdrawBtn.disabled = !(currentUser.canWithdraw || currentUser.isAdmin);
+      document.getElementById("withdrawBtn").disabled = !(currentUser.canWithdraw || currentUser.isAdmin);
     }
 
     function switchTab(tab) {
+      if (activeTab === "admin" && tab !== "admin") {
+        lockAdminSecrets(); // 관리자 탭 이탈 시 자동 재잠금
+      }
       activeTab = tab;
       ["status", "assign", "input", "admin"].forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
@@ -1176,7 +1196,10 @@
 
       if (tab === "status" || tab === "assign") refreshData(true);
       if (tab === "input") loadInputDateRecord();
-      if (tab === "admin") renderAdminTables();
+      if (tab === "admin") {
+        lockAdminSecrets();
+        renderAdminTables();
+      }
     }
 
     async function manualRefresh() {
@@ -1188,23 +1211,15 @@
 
     async function refreshData(includeConfig = false) {
       try {
-        if (includeConfig) {
-          configData = await dbGetConfig();
-          applyPermissionsUI();
-        }
+        if (includeConfig) { configData = await dbGetConfig(); applyPermissionsUI(); }
         const today = getTodayStr();
         document.getElementById("topDateLabel").textContent = `(${today})`;
         todayRecord = await dbGetDaily(today);
         document.getElementById("lastSyncLabel").textContent = getTimeStr();
-
-        // 03:00 자동 호출 체크
         await checkAndAutoFetchBloodFeed();
-
         renderStatusBoard();
         if (activeTab === "assign") renderAssignBoard();
-      } catch (e) {
-        console.error(e);
-      }
+      } catch (e) { console.error(e); }
     }
 
     /********************************************************************
@@ -1250,8 +1265,7 @@
         (assign.wardsByUser[uid] || []).forEach(wid => { assignedNameByWard[wid] = uName; });
       });
 
-      let activeWardTotal = 0;
-      let closedCount = 0;
+      let activeWardTotal = 0, closedCount = 0;
       const unclosedWards = [];
 
       configData.wards.forEach(ward => {
@@ -1346,7 +1360,7 @@
     }
 
     /********************************************************************
-     * [탭 2] 병동지정 렌더링 (불러온 시간 표시 + 순번/대체자/총인원)
+     * [탭 2] 병동지정 렌더링
      ********************************************************************/
     function renderAssignBoard() {
       const container = document.getElementById("assignList");
@@ -1358,7 +1372,6 @@
       const wardMap = new Map(configData.wards.map(w => [w.id, w]));
       const countsObj = todayRecord.counts || {};
 
-      // 데이터 불러온 시간 표시
       if (assign.syncedTimeStr) {
         syncBar.classList.remove("not-synced");
         const cntLabel = assign.syncedCount !== null ? ` · ${assign.syncedCount}명` : "";
@@ -1436,7 +1449,6 @@
       const assign = getEffectiveAssignments();
       const inList = new Set(assign.memberIds);
       const candidates = configData.users.filter(u => !inList.has(u.id));
-
       const wrap = document.getElementById("addMemberList");
       wrap.innerHTML = "";
       if (candidates.length === 0) {
@@ -1540,7 +1552,7 @@
     }
     function ensureApiKeyReady() {
       if (!configData.geminiApiKey || !configData.geminiApiKey.trim()) {
-        alert("Gemini API 키가 등록되어 있지 않습니다.\n[관리자] 탭에서 무료 API 키를 먼저 저장해 주세요.");
+        alert("Gemini API 키가 등록되어 있지 않습니다.\n[관리자] 탭에서 비밀번호 잠금 해제 후 API 키를 먼저 저장해 주세요.");
         return false;
       }
       return true;
@@ -2065,11 +2077,35 @@
     }
 
     /********************************************************************
-     * [탭 4] 관리자 설정
+     * [탭 4] 관리자 설정 (API · Supabase 비밀번호 잠금 포함)
      ********************************************************************/
-    async function renderAdminTables() {
-      configData = await dbGetConfig();
+    function lockAdminSecrets() {
+      adminSecretsUnlocked = false;
+      const lockBox = document.getElementById("adminSecretLockBox");
+      const contentBox = document.getElementById("adminSecretContent");
+      const pwInput = document.getElementById("adminUnlockPwInput");
+      if (lockBox) lockBox.classList.remove("hidden");
+      if (contentBox) contentBox.classList.add("hidden");
+      if (pwInput) pwInput.value = "";
+    }
 
+    function unlockAdminSecrets() {
+      if (!currentUser) return;
+      const entered = document.getElementById("adminUnlockPwInput").value.trim();
+      if (!entered) return alert("비밀번호를 입력하세요.");
+      if (entered !== currentUser.pw) {
+        alert("비밀번호가 일치하지 않습니다.");
+        document.getElementById("adminUnlockPwInput").value = "";
+        return;
+      }
+      adminSecretsUnlocked = true;
+      document.getElementById("adminUnlockPwInput").value = "";
+      document.getElementById("adminSecretLockBox").classList.add("hidden");
+      document.getElementById("adminSecretContent").classList.remove("hidden");
+      populateSecretFields();
+    }
+
+    function populateSecretFields() {
       document.getElementById("adminSbUrl").value = configData.supabaseUrl || "";
       const anonEl = document.getElementById("adminSbAnon");
       const feedEl = document.getElementById("adminSbFeedKey");
@@ -2078,6 +2114,11 @@
 
       const keyInput = document.getElementById("adminGeminiKey");
       keyInput.type = "password"; keyInput.value = configData.geminiApiKey || "";
+    }
+
+    async function renderAdminTables() {
+      configData = await dbGetConfig();
+      if (adminSecretsUnlocked) populateSecretFields();
 
       const wTbody = document.getElementById("adminWardTbody");
       wTbody.innerHTML = "";
@@ -2119,11 +2160,12 @@
     }
 
     async function saveSupabaseConfig() {
+      if (!adminSecretsUnlocked) return;
       configData.supabaseUrl = document.getElementById("adminSbUrl").value.trim().replace(/\/+$/, "");
       configData.supabaseAnonKey = document.getElementById("adminSbAnon").value.trim();
       configData.supabaseFeedKey = document.getElementById("adminSbFeedKey").value.trim();
       await dbSaveConfig(configData);
-      alert("Supabase 명단 연동 설정이 저장되었습니다.\n[병동지정] 탭에서 [명단 불러오기 (강제호출)]로 테스트해 보세요.");
+      alert("Supabase 명단 연동 설정이 저장되었습니다.");
     }
 
     function toggleApiKeyVisibility() {
@@ -2131,6 +2173,7 @@
       inp.type = inp.type === "password" ? "text" : "password";
     }
     async function saveGeminiApiKey() {
+      if (!adminSecretsUnlocked) return;
       configData.geminiApiKey = document.getElementById("adminGeminiKey").value.trim();
       await dbSaveConfig(configData);
       alert(configData.geminiApiKey ? "Gemini API 키가 저장되었습니다." : "Gemini API 키가 삭제되었습니다.");
@@ -2201,6 +2244,7 @@
     }
 
     document.getElementById("loginPw").addEventListener("keydown", e => { if (e.key === "Enter") handleLogin(); });
+    document.getElementById("adminUnlockPwInput").addEventListener("keydown", e => { if (e.key === "Enter") unlockAdminSecrets(); });
     initApp();
   </script>
 </body>
