@@ -231,7 +231,7 @@
     .ward-header { display: flex; align-items: center; justify-content: space-between; gap: 3px; }
     .ward-name { font-size: calc(13.5px * var(--fs-scale)); font-weight: 900; line-height: 1.15; letter-spacing: -0.4px; word-break: keep-all; }
 
-    /* [개선 5] 카드 우상단 배정자/상태 태그 가시성 강화 */
+    /* 카드 우상단 배정자/상태 태그 */
     .ward-tag {
       font-size: calc(10.5px * var(--fs-scale)); font-weight: 900; padding: 2px 6px; border-radius: 6px;
       flex-shrink: 0; max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -280,7 +280,7 @@
     }
     .inactive-caller { font-size: 10.5px; font-weight: 900; color: var(--text); opacity: 0.75; word-break: keep-all; }
 
-    /* [개선 2] 최초 시작자 강조 스타일 */
+    /* 최초 시작자 강조 스타일 */
     .staff-list { display: flex; flex-wrap: wrap; gap: 3px 5px; margin-top: auto; padding-top: 2px; align-items: center; }
     .staff-chip { display: inline-flex; align-items: center; gap: 3px; font-size: calc(11px * var(--fs-scale)); font-weight: 800; line-height: 1.2; color: var(--text); }
     .staff-chip.is-starter {
@@ -292,7 +292,7 @@
       background: #fef08a; color: #7f1d1d !important; border-color: #ffffff;
     }
 
-    /* [개선 3] 마감 시 시작자 + 마감자 동시 표시 */
+    /* 마감 시 시작자 + 마감자 동시 표시 */
     .closed-by-text {
       font-size: calc(10.5px * var(--fs-scale)); font-weight: 800; margin-top: auto; line-height: 1.3;
       display: flex; flex-direction: column; gap: 1px;
@@ -403,7 +403,7 @@
     body.theme-dark .ws-stat-box.remain .ws-stat-val { color: #fb923c; }
     body.theme-dark .ws-stat-box.picked .ws-stat-val { color: #4ade80; }
 
-    /* [개선 4] 병동 상태 모달 내 추가 인원 입력 박스 */
+    /* 병동 상태 모달 내 추가 인원 입력 박스 */
     .modal-extra-box {
       background: var(--sub-surface); border: 1.5px solid var(--border); border-radius: 12px;
       padding: 10px; margin-bottom: 12px;
@@ -571,7 +571,7 @@
               <span>미완료 병동 대시보드</span>
               <span id="dashboardRemainingPill" class="dashboard-count-pill">0</span>
             </div>
-            <div class="dashboard-summary">완료 <span id="closedSummary">0 / 0</span> · 15초 갱신</div>
+            <div class="dashboard-summary">완료 <span id="closedSummary">0 / 0</span> · 7초 갱신</div>
           </div>
           <div id="dashboardChips" class="dashboard-chips"></div>
         </div>
@@ -863,7 +863,6 @@
       <h3 id="modalWardTitle" class="modal-title">병동 선택</h3>
       <p id="modalWardSub" class="modal-sub">원하는 작업을 선택하세요.</p>
 
-      <!-- [개선 4] 추가 인원 입력 (병동/건수 실시간 연동) -->
       <div id="modalExtraBox" class="modal-extra-box">
         <div class="modal-extra-top">
           <span>추가 인원 입력</span>
@@ -871,7 +870,7 @@
         </div>
         <div class="modal-extra-controls">
           <button type="button" class="modal-extra-step" onclick="stepModalExtra(-1)">−</button>
-          <input type="number" min="0" id="modalExtraInput" value="0" />
+          <input type="number" min="0" id="modalExtraInput" value="0" oninput="updateModalExtraInfo()" />
           <button type="button" class="modal-extra-step" onclick="stepModalExtra(1)">+</button>
           <button type="button" class="btn btn-success btn-sm" style="flex-shrink:0;" onclick="saveModalExtraCount()">저장</button>
         </div>
@@ -1063,13 +1062,13 @@
     }
 
     /********************************************************************
-     * [설정] Firebase 프로젝트 ID (Cloud Firestore 전용)
+     * [설정] Firebase 프로젝트 ID & 주기 상수
      ********************************************************************/
     const FIREBASE_PROJECT_ID = "blood-team-2c24e";
 
     const MOVE_AUTO_MS = 3 * 60 * 1000;
     const GREEN_DELAY_MS = 1 * 60 * 1000;
-    const AUTO_REFRESH_MS = 15 * 1000;
+    const AUTO_REFRESH_MS = 7 * 1000; // 7초 자동 새로고침
     const RETENTION_DAYS = 730;
     const AUTO_FEED_HOUR = 3;
 
@@ -1091,6 +1090,7 @@
     let pendingSavePayload = null;
     let refreshTimer = null;
     let refreshTickCount = 0;
+    let isRefreshing = false;
     let adminSecretsUnlocked = false;
     let isSyncingFeed = false;
     let lastAutoFeedAttemptAt = 0;
@@ -1144,6 +1144,13 @@
       if (!g) return false;
       if (g.mode === "active") return true;
       return g.mode === "pending" && g.at && (Date.now() - g.at >= GREEN_DELAY_MS);
+    }
+
+    // 병동 최초 시작자 확정 여부 (진행중 직접 선택 또는 이동중 3분 경과 시 확정)
+    function isStarterEffective(starterInfo) {
+      if (!starterInfo || !starterInfo.userId) return false;
+      if (!starterInfo.mode || starterInfo.mode === "active") return true;
+      return starterInfo.mode === "pending" && starterInfo.at && (Date.now() - starterInfo.at >= MOVE_AUTO_MS);
     }
 
     function getEffectiveAssignments() {
@@ -1410,7 +1417,7 @@
     }
 
     /********************************************************************
-     * 공용 모달 / 로그인 / 탭 전환
+     * 공용 모달 / 로그인 / 탭 전환 / 7초 자동 갱신 (중복 요청 방지)
      ********************************************************************/
     function closeBackdrop(e, modalId) {
       if (e.target.id === modalId) {
@@ -1471,7 +1478,8 @@
       if (refreshTimer) clearInterval(refreshTimer);
       refreshTimer = setInterval(() => {
         refreshTickCount++;
-        refreshData(refreshTickCount % 4 === 0);
+        // 7초마다 당일 현황 갱신, 약 1분(8회)마다 설정(병동/계정) 동기화
+        refreshData(refreshTickCount % 8 === 0);
       }, AUTO_REFRESH_MS);
     }
 
@@ -1508,11 +1516,13 @@
     async function manualRefresh() {
       const btn = document.getElementById("refreshBtnBottom");
       if (btn) btn.textContent = "갱신 중...";
-      await refreshData(true);
+      await refreshData(true, true);
       if (btn) btn.textContent = "↻ 새로고침";
     }
 
-    async function refreshData(includeConfig = false) {
+    async function refreshData(includeConfig = false, forceRun = false) {
+      if (isRefreshing && !forceRun) return;
+      isRefreshing = true;
       try {
         if (includeConfig) { configData = await dbGetConfig(); applyPermissionsUI(); }
         const today = getTodayStr();
@@ -1523,10 +1533,11 @@
         renderStatusBoard();
         if (activeTab === "assign") renderAssignBoard();
       } catch (e) { console.error(e); }
+      finally { isRefreshing = false; }
     }
 
     /********************************************************************
-     * [탭 1] 병동 현황 렌더링 (시작자 강조 + 마감 시 시작자/마감자 병기)
+     * [탭 1] 병동 현황 렌더링 (병동별 시작자 ★ 강조 + 마감 시 시작/마감 병기)
      ********************************************************************/
     function getEffectiveStatus(staffEntry) {
       if (!staffEntry) return null;
@@ -1587,6 +1598,7 @@
         const cInfo = closedObj[ward.id], isClosed = Boolean(cInfo && cInfo.isClosed);
         const sInfo = stoppedObj[ward.id], isStopped = Boolean(sInfo && sInfo.stopped);
         const starterInfo = startersObj[ward.id] || null;
+        const starterValid = isStarterEffective(starterInfo);
         const isGreen = isWardGreenEffective(ward.id, todayRecord);
 
         const reg = Number(cnt.regular) || 0, ext = Number(cnt.extra) || 0, total = reg + ext;
@@ -1607,15 +1619,15 @@
         else if (isStopped) tagHtml = `<span class="ward-tag ward-stop-tag">중지</span>`;
         else if (assignedNameByWard[ward.id]) tagHtml = `<span class="ward-tag ward-assign-tag">${escapeHtml(assignedNameByWard[ward.id])}</span>`;
 
-        // [개선 2, 3] 마감 시 시작자+마감자 동시 표시 / 진행 중 최초 시작자 강조 (이동 시 목록에서 빠지며 강조 자동 해제)
         const membersHtml = isClosed
           ? `<div class="closed-by-text">
-               <span class="closed-starter-line">시작: ${escapeHtml(starterInfo?.name || "-")}</span>
+               <span class="closed-starter-line">시작: ${escapeHtml(starterValid ? starterInfo.name : "-")}</span>
                <span class="closed-closer-line">마감: ${escapeHtml(cInfo.by || "-")}</span>
              </div>`
           : `<div class="staff-list">` + members.map(m => {
-              const dotClass = getEffectiveStatus(m) === "moving" ? "dot-yellow" : "dot-blue";
-              const isStarterHere = Boolean(starterInfo && starterInfo.userId === m.userId);
+              const effStatus = getEffectiveStatus(m);
+              const dotClass = effStatus === "moving" ? "dot-yellow" : "dot-blue";
+              const isStarterHere = Boolean(starterValid && starterInfo.userId === m.userId && effStatus === "working");
               return `<span class="staff-chip${isStarterHere ? " is-starter" : ""}"><i class="dot ${dotClass}"></i>${isStarterHere ? "★" : ""}${escapeHtml(m.name)}</span>`;
             }).join("") + `</div>`;
 
@@ -1727,7 +1739,7 @@
       assign.memberIds.forEach(uid => { clearedMap[uid] = []; });
       assign.wardsByUser = clearedMap; assign.initialized = true;
       await dbPatchDailyPath(getTodayStr(), "assignments", assign);
-      await refreshData(false);
+      await refreshData(false, true);
     }
 
     function openAddMemberModal() {
@@ -1755,7 +1767,7 @@
       if (!assign.memberIds.includes(userId)) assign.memberIds.push(userId);
       assign.initialized = true;
       await dbPatchDailyPath(getTodayStr(), "assignments", assign);
-      hideModal("addMemberModal"); await refreshData(false);
+      hideModal("addMemberModal"); await refreshData(false, true);
     }
 
     async function removeMemberFromToday(userId) {
@@ -1767,7 +1779,7 @@
       if (assign.memberMeta) delete assign.memberMeta[userId];
       assign.initialized = true;
       await dbPatchDailyPath(getTodayStr(), "assignments", assign);
-      await refreshData(false);
+      await refreshData(false, true);
     }
 
     async function removeSingleAssignedWard(userId, wardId) {
@@ -1775,7 +1787,7 @@
       assign.wardsByUser[userId] = (assign.wardsByUser[userId] || []).filter(id => id !== wardId);
       assign.initialized = true;
       await dbPatchDailyPath(getTodayStr(), "assignments", assign);
-      await refreshData(false);
+      await refreshData(false, true);
     }
 
     function updateWardSelectSummary() {
@@ -1841,11 +1853,11 @@
       assign.wardsByUser[assignTargetUserId] = configData.wards.map(w => w.id).filter(wid => tempSelectedWardIds.has(wid));
       assign.initialized = true;
       await dbPatchDailyPath(getTodayStr(), "assignments", assign);
-      hideModal("wardSelectModal"); assignTargetUserId = null; await refreshData(false);
+      hideModal("wardSelectModal"); assignTargetUserId = null; await refreshData(false, true);
     }
 
     /********************************************************************
-     * [개선 1] 화면 캡처 · 붙여넣기 · 사진 업로드 AI 자동 인식 고도화
+     * 화면 캡처 · 붙여넣기 · 사진 업로드 AI 자동 인식 (빈값/합계행 차단 보완)
      ********************************************************************/
     function getSelectedAiTarget() {
       return document.querySelector('input[name="aiTargetField"]:checked')?.value || "regular";
@@ -1954,7 +1966,6 @@
       canvas.addEventListener("touchstart", onDown, { passive: false }); canvas.addEventListener("touchmove", onMove, { passive: false }); window.addEventListener("touchend", onUp);
     })();
 
-    // 전송 화질 상향 (2400px, JPEG 0.95)
     function imageToOptimizedBase64(img, normCrop) {
       const sx = normCrop ? Math.round(normCrop.rx * img.width) : 0, sy = normCrop ? Math.round(normCrop.ry * img.height) : 0;
       const sw = normCrop ? Math.round(normCrop.rw * img.width) : img.width, sh = normCrop ? Math.round(normCrop.rh * img.height) : img.height;
@@ -1979,7 +1990,6 @@
       closeCropModal(); await recognizeImageWithGemini(base64);
     }
 
-    // 병동명 정규화 (단순 includes 오매칭 제거, 코드/숫자/HPCU 정확 매칭)
     function normalizeWardKey(str) {
       let s = String(str || "").replace(/\s+/g, "").toUpperCase();
       s = s.replace(/W$/g, "병동");
@@ -1987,6 +1997,11 @@
       if (/^\d+$/.test(s)) s = s + "병동";
       if (s === "HPC" || s === "HPCU" || s.includes("호스피스") || s.includes("완화")) return "HPCU";
       return s;
+    }
+
+    function isSummaryRowLabel(str) {
+      const s = String(str || "").replace(/\s+/g, "").toUpperCase();
+      return ["합계", "총계", "소계", "계", "전체", "TOTAL", "SUM"].includes(s);
     }
 
     async function recognizeImageWithGemini(base64Jpeg) {
@@ -1997,11 +2012,11 @@
 
       const prompt =
         `이 이미지는 병원 병동 채혈 현황 표입니다.\n` +
-        `표에 보이는 모든 행을 누락 없이 있는 그대로 읽어서 JSON으로 반환하세요.\n` +
+        `표에 보이는 모든 병동 행을 누락 없이 있는 그대로 읽어서 JSON으로 반환하세요. (합계/총계 행은 제외)\n` +
         `- wardCode: '병동' 열의 코드 (예: 101W, 61W, HPCU, MIC 등. 열이 하나뿐이면 빈 문자열)\n` +
         `- wardName: '병동명' 열의 이름 (예: 101병동, 61병동, HPCU, 내과중환자실 등)\n` +
         `- orderCount: '처방수' 열의 숫자 (처방수 열이 없으면 null)\n` +
-        `- patientCount: '환자수' 열의 숫자 (반드시 처방수가 아닌 환자수 열)\n` +
+        `- patientCount: '환자수' 열의 숫자 (반드시 처방수가 아닌 환자수 열, 비어있으면 null)\n` +
         `반드시 아래 JSON 형식으로만 응답하세요:\n` +
         `{"items":[{"wardCode":"101W","wardName":"101병동","orderCount":1,"patientCount":1}]}`;
 
@@ -2045,7 +2060,6 @@
       const prefix = targetField === "extra" ? "ext_" : "reg_";
       document.querySelectorAll(".ai-filled").forEach(el => el.classList.remove("ai-filled"));
 
-      // 관리자 등록 병동 화이트리스트 맵 구축
       const normMap = new Map();
       configData.wards.forEach(w => {
         normMap.set(normalizeWardKey(w.name), w);
@@ -2059,10 +2073,17 @@
       items.forEach(it => {
         const rawCode = String(it.wardCode || "").trim();
         const rawName = String(it.wardName || "").trim();
-        const cntNum = Number(it.patientCount ?? it.count);
-        const ordNum = (it.orderCount !== null && it.orderCount !== undefined && it.orderCount !== "") ? Number(it.orderCount) : null;
+        if ((!rawCode && !rawName) || isSummaryRowLabel(rawName) || isSummaryRowLabel(rawCode)) return;
 
-        if ((!rawCode && !rawName) || Number.isNaN(cntNum) || cntNum < 0) return;
+        // 빈값/null이 Number("") === 0으로 변환되는 버그 방지
+        const rawCnt = it.patientCount !== undefined ? it.patientCount : it.count;
+        if (rawCnt === null || rawCnt === undefined || String(rawCnt).trim() === "") return;
+        const cntNum = Number(String(rawCnt).replace(/,/g, "").trim());
+        if (Number.isNaN(cntNum) || cntNum < 0) return;
+
+        const rawOrd = it.orderCount;
+        const ordNum = (rawOrd !== null && rawOrd !== undefined && String(rawOrd).trim() !== "")
+          ? Number(String(rawOrd).replace(/,/g, "").trim()) : null;
 
         const keyName = rawName ? normalizeWardKey(rawName) : "";
         const keyCode = rawCode ? normalizeWardKey(rawCode) : "";
@@ -2094,7 +2115,7 @@
     }
 
     /********************************************************************
-     * 병동 상태 모달 (추가 인원 입력 + 최초 시작자 기록 + 철수)
+     * 병동 상태 모달 (추가 인원 안전 병합 저장 + 병동별 시작자 확정/이탈 처리)
      ********************************************************************/
     function openWardModal(wardId) {
       const cnt = (todayRecord.counts || {})[wardId];
@@ -2104,20 +2125,19 @@
       const cInfo = (todayRecord.closed || {})[wardId], isClosed = Boolean(cInfo?.isClosed);
       const sInfo = (todayRecord.supportStopped || {})[wardId], isStopped = Boolean(sInfo?.stopped);
       const starterInfo = (todayRecord.starters || {})[wardId];
+      const starterName = isStarterEffective(starterInfo) ? starterInfo.name : "-";
 
       document.getElementById("modalWardTitle").textContent = ward.name;
       document.getElementById("modalWardSub").textContent = isClosed
-        ? `마감 상태 (시작: ${starterInfo?.name || "-"} / 마감: ${cInfo.by || "-"})`
+        ? `마감 상태 (시작: ${starterName} / 마감: ${cInfo.by || "-"})`
         : isStopped ? `현재 지원중지 상태입니다. (설정: ${sInfo.by || "-"})`
         : `${currentUser.name}님의 상태를 선택하세요.`;
 
-      // [개선 4] 추가 인원 입력 박스 세팅
       const extraBox = document.getElementById("modalExtraBox");
       extraBox.classList.toggle("hidden", isClosed);
-      const regNum = Number(cnt?.regular) || 0;
       const extNum = Number(cnt?.extra) || 0;
       document.getElementById("modalExtraInput").value = extNum;
-      document.getElementById("modalExtraInfo").textContent = `정규 ${regNum}명 · 총 ${regNum + extNum}명`;
+      updateModalExtraInfo();
 
       document.getElementById("btnActionMoving").classList.toggle("hidden", isClosed);
       document.getElementById("btnActionWorking").classList.toggle("hidden", isClosed);
@@ -2130,62 +2150,92 @@
 
     function hideWardModal() { hideModal("wardModal"); selectedWardId = null; }
 
-    function stepModalExtra(delta) {
-      const inp = document.getElementById("modalExtraInput");
-      const next = Math.max(0, (Number(inp.value) || 0) + delta);
-      inp.value = next;
+    function updateModalExtraInfo() {
+      if (!selectedWardId) return;
       const cnt = (todayRecord.counts || {})[selectedWardId];
       const regNum = Number(cnt?.regular) || 0;
-      document.getElementById("modalExtraInfo").textContent = `정규 ${regNum}명 · 총 ${regNum + next}명`;
+      const extVal = Math.max(0, Math.round(Number(document.getElementById("modalExtraInput").value) || 0));
+      document.getElementById("modalExtraInfo").textContent = `정규 ${regNum}명 · 총 ${regNum + extVal}명`;
+    }
+
+    function stepModalExtra(delta) {
+      const inp = document.getElementById("modalExtraInput");
+      inp.value = Math.max(0, (Number(inp.value) || 0) + delta);
+      updateModalExtraInfo();
     }
 
     async function saveModalExtraCount() {
       if (!selectedWardId) return;
       const nextExtra = Math.max(0, Math.round(Number(document.getElementById("modalExtraInput").value) || 0));
       const today = getTodayStr();
-      const updatedCounts = { ...(todayRecord.counts || {}) };
-      const prev = updatedCounts[selectedWardId] || { regular: 0, extra: 0 };
-      updatedCounts[selectedWardId] = {
-        regular: prev.regular === "" || prev.regular === undefined ? 0 : Number(prev.regular),
-        extra: nextExtra
-      };
-      await dbPatchDailyPath(today, "counts", updatedCounts);
-      todayRecord.counts = updatedCounts;
+
+      // 동시 수정 덮어쓰기 방지: 저장 직전 최신 counts를 다시 읽어와 해당 병동만 병합
+      const latestDaily = await dbGetDaily(today);
+      const latestCounts = { ...(latestDaily.counts || {}) };
+      const prev = latestCounts[selectedWardId] || { regular: 0, extra: 0 };
+      const regNum = (prev.regular === "" || prev.regular === undefined || prev.regular === null) ? 0 : Number(prev.regular);
+
+      if (regNum + nextExtra === 0) {
+        if (!confirm("정규·추가 합계가 0명이 되어 해당 병동이 '채혈 없음' 상태로 비활성화됩니다.\n저장하시겠습니까?")) return;
+      }
+
+      latestCounts[selectedWardId] = { regular: regNum, extra: nextExtra };
+      await dbPatchDailyPath(today, "counts", latestCounts);
+      todayRecord.counts = latestCounts;
       hideWardModal();
-      await refreshData(false);
+      await refreshData(false, true);
     }
 
     async function setMyStatus(status) {
       if (!selectedWardId) return;
-      const today = getTodayStr(), staffObj = todayRecord.staff || {};
+      const today = getTodayStr();
+      const staffObj = todayRecord.staff || {};
+      const startersObj = todayRecord.starters || {};
       const prevWardId = staffObj[currentUser.id]?.wardId || null;
 
-      // [개선 2] 해당 병동의 최초 시작자가 아직 없으면 현재 근무자를 시작자로 기록
-      if (!(todayRecord.starters && todayRecord.starters[selectedWardId])) {
-        await dbPatchDailyPath(today, `starters/${selectedWardId}`, {
-          wardId: selectedWardId, userId: currentUser.id, name: currentUser.name, at: Date.now()
-        });
-      }
-
-      const othersInTarget = Object.values(staffObj).filter(s => s && s.wardId === selectedWardId && s.userId !== currentUser.id);
-      if (othersInTarget.length === 0 && !isWardGreenEffective(selectedWardId, todayRecord)) {
-        await dbPatchDailyPath(today, `wardGreen/${selectedWardId}`, {
-          wardId: selectedWardId, mode: status === "moving" ? "pending" : "active", at: Date.now()
-        });
-      }
-      await dbPatchDailyPath(today, `staff/${currentUser.id}`, {
-        userId: currentUser.id, name: currentUser.name, wardId: selectedWardId,
-        status, movedAt: status === "moving" ? Date.now() : 0
-      });
-
+      // 1) 이전 병동에서 이탈 시: 미확정(이동중 3분 미만) 시작자/연두대기 기록은 정리
       if (prevWardId && prevWardId !== selectedWardId) {
+        const prevStarter = startersObj[prevWardId];
+        if (prevStarter && prevStarter.userId === currentUser.id && prevStarter.mode === "pending" && !isStarterEffective(prevStarter)) {
+          await dbPatchDailyPath(today, `starters/${prevWardId}`, null);
+        }
         const remPrev = Object.values(staffObj).filter(s => s && s.wardId === prevWardId && s.userId !== currentUser.id);
         const prevGreen = (todayRecord.wardGreen || {})[prevWardId];
         if (remPrev.length === 0 && prevGreen?.mode === "pending" && (Date.now() - prevGreen.at < GREEN_DELAY_MS)) {
           await dbPatchDailyPath(today, `wardGreen/${prevWardId}`, null);
         }
       }
-      hideWardModal(); await refreshData(false);
+
+      // 2) 새 병동 최초 시작자 처리: 이미 확정된 시작자가 있으면 변경하지 않음 (이동해 온 사람은 별표 없음)
+      const targetStarter = startersObj[selectedWardId];
+      if (!isStarterEffective(targetStarter)) {
+        if (status === "working") {
+          await dbPatchDailyPath(today, `starters/${selectedWardId}`, {
+            wardId: selectedWardId, userId: currentUser.id, name: currentUser.name, mode: "active", at: Date.now()
+          });
+        } else if (!targetStarter) {
+          await dbPatchDailyPath(today, `starters/${selectedWardId}`, {
+            wardId: selectedWardId, userId: currentUser.id, name: currentUser.name, mode: "pending", at: Date.now()
+          });
+        }
+      }
+
+      // 3) 병동 활성화(연두색) 처리
+      const othersInTarget = Object.values(staffObj).filter(s => s && s.wardId === selectedWardId && s.userId !== currentUser.id);
+      if (othersInTarget.length === 0 && !isWardGreenEffective(selectedWardId, todayRecord)) {
+        await dbPatchDailyPath(today, `wardGreen/${selectedWardId}`, {
+          wardId: selectedWardId, mode: status === "moving" ? "pending" : "active", at: Date.now()
+        });
+      }
+
+      // 4) 내 위치 및 상태 갱신
+      await dbPatchDailyPath(today, `staff/${currentUser.id}`, {
+        userId: currentUser.id, name: currentUser.name, wardId: selectedWardId,
+        status, movedAt: status === "moving" ? Date.now() : 0
+      });
+
+      hideWardModal();
+      await refreshData(false, true);
     }
 
     async function toggleSupportStop(shouldStop) {
@@ -2195,7 +2245,7 @@
       await dbPatchDailyPath(getTodayStr(), `supportStopped/${selectedWardId}`, {
         wardId: selectedWardId, stopped: shouldStop, by: shouldStop ? currentUser.name : "", at: shouldStop ? Date.now() : 0
       });
-      hideWardModal(); await refreshData(false);
+      hideWardModal(); await refreshData(false, true);
     }
 
     async function toggleWardClose(shouldClose) {
@@ -2205,20 +2255,20 @@
       await dbPatchDailyPath(getTodayStr(), `closed/${selectedWardId}`, {
         wardId: selectedWardId, isClosed: shouldClose, by: shouldClose ? currentUser.name : "", at: shouldClose ? Date.now() : 0
       });
-      hideWardModal(); await refreshData(false);
+      hideWardModal(); await refreshData(false, true);
     }
 
     async function handleWithdrawClick() {
       if (!(currentUser.canWithdraw || currentUser.isAdmin)) return alert("철수 권한이 없습니다.");
       if (!confirm("철수하시겠습니까?")) return;
       await dbPatchDailyPath(getTodayStr(), "withdrawal", { active: true, requester: currentUser.name, at: Date.now() });
-      await refreshData(false);
+      await refreshData(false, true);
     }
     async function handleReleaseWithdraw() {
       if (!(currentUser.canWithdraw || currentUser.isAdmin)) return;
       if (!confirm("철수 표시를 해제하시겠습니까?")) return;
       await dbPatchDailyPath(getTodayStr(), "withdrawal", { active: false, requester: "", at: 0 });
-      await refreshData(false);
+      await refreshData(false, true);
     }
 
     /********************************************************************
@@ -2280,7 +2330,7 @@
       await dbPatchDailyPath(dateStr, "startWards", emptyStarts);
       await dbPatchDailyPath(dateStr, "callers", {});
       alert(`${dateStr} 병동/건수가 초기화되었습니다.`);
-      await loadInputDateRecord(); if (dateStr === getTodayStr()) await refreshData(false);
+      await loadInputDateRecord(); if (dateStr === getTodayStr()) await refreshData(false, true);
     }
 
     async function savePatientCounts() {
@@ -2336,7 +2386,7 @@
       await dbPatchDailyPath(dateStr, "startWards", newStartWards);
       await dbPatchDailyPath(dateStr, "callers", newCallers);
       alert(`${dateStr} 병동/건수 및 통화자 정보가 저장되었습니다.`);
-      await loadInputDateRecord(); if (dateStr === getTodayStr()) await refreshData(false);
+      await loadInputDateRecord(); if (dateStr === getTodayStr()) await refreshData(false, true);
     }
 
     async function exportExcelRange() {
@@ -2356,7 +2406,7 @@
             "날짜": dateStr, "병동": w.name, "시작병동": (rec.startWards || {})[w.id] ? "Y" : "",
             "정규": reg, "추가": ext, "총원": tot, "통화자": (rec.callers || {})[w.id] || "",
             "지원중지": (!inactive && stp?.stopped) ? "지원중지" : "",
-            "시작자": (!inactive && sr?.name) ? sr.name : "",
+            "시작자": (!inactive && isStarterEffective(sr)) ? sr.name : "",
             "마감여부": inactive ? "채혈없음" : (cl?.isClosed ? "마감" : "미마감"),
             "마감자": (!inactive && cl?.isClosed) ? (cl.by || "") : ""
           });
@@ -2474,19 +2524,19 @@
       const targetIdx = idx + direction;
       if (targetIdx < 0 || targetIdx >= configData.wards.length) return;
       [configData.wards[idx], configData.wards[targetIdx]] = [configData.wards[targetIdx], configData.wards[idx]];
-      await dbSaveConfig(configData); await renderAdminTables(); await refreshData(false);
+      await dbSaveConfig(configData); await renderAdminTables(); await refreshData(false, true);
     }
     async function addWard() {
       const name = document.getElementById("newWardName").value.trim();
       if (!name) return alert("병동명을 입력하세요.");
       configData.wards.push({ id: "w_" + Date.now(), name });
       await dbSaveConfig(configData); document.getElementById("newWardName").value = "";
-      await renderAdminTables(); await refreshData(false);
+      await renderAdminTables(); await refreshData(false, true);
     }
     async function deleteWard(wardId) {
       if (!confirm("이 병동을 삭제하시겠습니까?")) return;
       configData.wards = configData.wards.filter(w => w.id !== wardId);
-      await dbSaveConfig(configData); await renderAdminTables(); await refreshData(false);
+      await dbSaveConfig(configData); await renderAdminTables(); await refreshData(false, true);
     }
 
     async function addUser() {
@@ -2504,7 +2554,7 @@
       await dbSaveConfig(configData);
       ["newUserId", "newUserPw", "newUserName"].forEach(k => document.getElementById(k).value = "");
       ["newPermAdmin", "newPermWithdraw", "newPermD"].forEach(k => document.getElementById(k).checked = false);
-      await renderAdminTables(); await refreshData(false);
+      await renderAdminTables(); await refreshData(false, true);
     }
     async function saveAllUsers() {
       configData.users.forEach((u, idx) => {
@@ -2516,14 +2566,14 @@
       });
       await dbSaveConfig(configData);
       alert("근무자 변동사항이 일괄 저장되었습니다.");
-      await renderAdminTables(); await refreshData(false);
+      await renderAdminTables(); await refreshData(false, true);
     }
     async function deleteUser(idx) {
       const u = configData.users[idx];
       if (u.id === currentUser.id) return;
       if (!confirm(`[${u.name}] 계정을 삭제하시겠습니까?`)) return;
       configData.users.splice(idx, 1);
-      await dbSaveConfig(configData); await renderAdminTables(); await refreshData(false);
+      await dbSaveConfig(configData); await renderAdminTables(); await refreshData(false, true);
     }
 
     function escapeHtml(str) {
